@@ -283,6 +283,21 @@ No screenshots are committed to this repository yet. A gallery with desktop and 
 
 ---
 
+## Current Status
+
+Verified on 1 December 2026:
+
+- `prisma migrate deploy` applied `0001_init` successfully against a Supabase project through a session-pooler connection on port `5432`.
+- `prisma db seed` inserted five criteria and five alternatives; Prisma Studio confirms both tables are populated.
+- Supabase Auth helpers in `src/utils/supabase/` and `src/proxy.ts` are present. They require the two `NEXT_PUBLIC_SUPABASE_*` variables and do not replace the Prisma connection strings.
+- The web pages are still static skeletons. No page queries the database yet.
+
+Local `.env` files are gitignored; only the placeholder [`.env.example`](./.env.example) is committed. Never place real connection strings, keys, or tokens in a tracked file.
+
+The next developer should start with the first **Planned** item in the roadmap below.
+
+---
+
 ## Roadmap
 
 | Area | Status |
