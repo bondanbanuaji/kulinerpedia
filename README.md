@@ -209,6 +209,27 @@ npm run lint
 npm run build
 ```
 
+### Troubleshooting: `permission denied for database postgres` (P3018)
+
+An older version of `0001_init` started with `CREATE SCHEMA IF NOT EXISTS "public"`. Supabase already provides the `public` schema, and the migration user does not need database-level `CREATE` privilege. That statement has been removed from the committed migration.
+
+If a previous attempt already failed, clean up the failed record before retrying:
+
+1. Pull the latest `main` so you have the corrected migration file.
+2. Check that the tables were not partially created:
+
+   ```sql
+   select tablename from pg_tables where schemaname = 'public';
+   ```
+
+3. If the KulinerPedia tables are absent, delete the failed migration record in the Supabase SQL Editor:
+
+   ```sql
+   delete from _prisma_migrations where migration_name = '0001_init';
+   ```
+
+4. Run `npm run db:deploy` and `npm run db:seed` again.
+
 ---
 
 ## Project Structure
