@@ -39,6 +39,8 @@ kulinerpedia/
 ├── prisma.config.ts        ← pengaturan Prisma untuk perintah CLI
 ├── .env.example            ← contoh nama variabel lingkungan (tanpa secret)
 ├── .gitignore              ← daftar file yang tidak boleh masuk Git
+├── vercel.json             ← jadwal cron harian untuk keep-alive Supabase
+├── .github/workflows/      ← jadwal keep-alive tiap 6 jam (GitHub Actions)
 ├── AGENTS.md               ← instrusi otomatis dari Next.js untuk AI agent
 ├── CLAUDE.md               ← penunjuk ke konteks AI
 ├── .claude/CLAUDE.md       ← konteks lengkap untuk Claude Code
@@ -81,6 +83,8 @@ kulinerpedia/
 | `next.config.ts` | Mengaktifkan Cache Components, Partial Prefetching, dan Tailwind lewat Turbopack. | Ya, kalau ada kebutuhan khusus Next.js. |
 | `eslint.config.mjs` | Aturan gaya kode supaya konsisten. | Jarang perlu. |
 | `prisma.config.ts` | Tempat Prisma CLI mencari connection string (`DIRECT_URL`). | Ya, kalau mengubah strategi koneksi. |
+| `vercel.json` | Berisi jadwal cron harian yang memanggil `/api/keep-alive`. | Ya, kalau mengubah jadwal. |
+| `.github/workflows/keep-alive.yml` | Penjadwal GitHub Actions tiap 6 jam sebagai cadangan keep-alive. | Ya, tapi jangan taruh secret di dalam file. |
 | `.env.example` | **Contoh** variabel lingkungan. Isinya placeholder, aman di-commit. | Boleh, tapi jangan isi secret asli. |
 | `.gitignore` | Daftar yang tidak dikirim ke GitHub: `node_modules`, `.next`, `.env`, `src/generated`. | Hati-hati — jangan menghapus `.env*`. |
 | `AGENTS.md` | Instruksi yang ditulis ulang oleh `next dev` untuk AI agent. | Jangan hapus blok `BEGIN:nextjs-agent-rules`. |
@@ -142,7 +146,8 @@ Next.js App Router memakai **nama folder sebagai alamat halaman**. Jadi folder
 | `perhitungan/page.tsx` | `/perhitungan` | Rumus enam langkah MOORA + tabel target validasi Excel. Tombol hitung belum ada. |
 | `histori/page.tsx` | `/histori` | Placeholder daftar histori. |
 | `histori/[id]/page.tsx` | `/histori/1`, `/histori/2`, … | Placeholder detail. `[id]` artinya bagian URL yang bisa berubah. |
-| `api/` | `/api/...` | Folder kosong, disiapkan untuk route handler/server action. |
+| `api/keep-alive/route.ts` | `/api/keep-alive` | Endpoint keep-alive: query ringan ke Supabase agar project Free tidak di-pause. Dilindungi `CRON_SECRET`. |
+| `api/` | `/api/...` | Tempat route handler/server action lain. |
 | `layout.tsx` | (semua halaman) | Kerangka bersama: header, footer, metadata judul, font. |
 | `globals.css` | (semua halaman) | Warna dan font dasar Tailwind v4. |
 | `favicon.ico` | `/favicon.ico` | Ikon tab browser (konvensi App Router). |
@@ -327,7 +332,49 @@ Browser / Server  ──► utils/supabase/{client,server}.ts
 
 ---
 
-## 16. Penutup
+## 16. Supabase Tetap Hidup Tanpa Bayar
+
+Supabase Free bisa meng-pause project kalau aktivitas database terlalu sedikit
+selama 7 hari. Supaya tidak perlu upgrade ke Pro, aplikasi membuat aktivitas
+sendiri:
+
+```text
+Vercel Cron (1x/hari)  ─┐
+                        ├─► GET /api/keep-alive ──► prisma.alternatif.count() ──► Supabase
+GitHub Actions (6 jam) ─┘
+```
+
+### File yang terlibat
+
+| File | Fungsi |
+| --- | --- |
+| `src/app/api/keep-alive/route.ts` | Endpoint yang menjalankan query ringan. Hanya menerima request dengan header `Bearer <CRON_SECRET>`. |
+| `vercel.json` | Menjadwalkan cron harian (batas Hobby: maksimal sekali sehari). |
+| `.github/workflows/keep-alive.yml` | Menjadwalkan panggilan tiap 6 jam sebagai cadangan. |
+| `src/proxy.ts` | Diubah agar `/api` tidak melewati pengecekan sesi Supabase Auth — cron tidak boleh gagal hanya karena env var auth belum diisi. |
+
+### Yang perlu diisi di dashboard (bukan di kode)
+
+- **Vercel → Environment Variables:** `CRON_SECRET` (string acak minimal 16 karakter).
+- **GitHub → Repository Secrets:** `KEEP_ALIVE_URL` (URL produksi, misal
+  `https://kulinerpedia.vercel.app`) dan `CRON_SECRET` (nilai sama seperti di Vercel).
+
+Keduanya terenkripsi di dashboard masing-masing dan **tidak pernah masuk Git**.
+Nilai di `.env.example` hanya placeholder.
+
+### Batas yang perlu diketahui
+
+- Penjadwal hanya **mencegah** pause. Kalau project sudah di-pause, buka
+  Supabase Dashboard → pilih project → **Resume project**. Setelah itu cron
+  kembali berjalan.
+- Cron Hobby tidak presisi sampai menit; waktunya bisa meleset dalam rentang
+  jam yang ditentukan.
+- Supabase menyebut "beberapa query per hari biasanya cukup", tetapi tidak
+  menjanjikan 100%. Itu sebabnya ada dua penjadwal sekaligus.
+
+---
+
+## 17. Penutup
 
 Kalau Anda bingung mencari sesuatu:
 

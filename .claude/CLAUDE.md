@@ -77,6 +77,10 @@ User browser
 
 Separate auth path:
   @supabase/ssr browser/server clients -> src/proxy.ts refreshes session cookies
+
+Keep-alive path (prevents Supabase Free auto-pause):
+  Vercel Cron (daily) + GitHub Actions (every 6h)
+    -> GET /api/keep-alive -> prisma.alternatif.count() -> Supabase
 ```
 
 - Prisma CLI uses `DIRECT_URL` from `prisma.config.ts`.
@@ -93,6 +97,9 @@ prisma/
   seed.ts                    # PRD seed data
   migrations/0001_init/      # initial SQL migration
 prisma.config.ts             # Prisma 7 CLI config (DIRECT_URL)
+vercel.json                  # daily cron -> /api/keep-alive
+.github/workflows/
+  keep-alive.yml             # 6-hourly GitHub Actions fallback
 src/
   app/
     page.tsx                 # homepage
@@ -101,7 +108,8 @@ src/
     perhitungan/page.tsx     # MOORA formulas + validation reference
     histori/page.tsx         # history skeleton
     histori/[id]/page.tsx    # detail skeleton (Suspense for params)
-    api/                     # reserved for handlers
+    api/keep-alive/route.ts  # keep-alive endpoint (CRON_SECRET protected)
+    api/                     # reserved for other handlers
     layout.tsx, globals.css  # root layout, design tokens
   components/
     layout/                  # site-header, site-footer
@@ -171,6 +179,9 @@ cost/benefit -> rounding. Never edit the algorithm to force a match.
 - `DIRECT_URL` — direct/session connection for Prisma CLI migrations.
 - `NEXT_PUBLIC_SUPABASE_URL` — Supabase project URL.
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` — publishable key (`sb_publishable_...`).
+- `CRON_SECRET` — random string (min 16 chars) authorizing `/api/keep-alive`.
+  Set it in Vercel; mirror it as a GitHub Actions secret together with
+  `KEEP_ALIVE_URL` (production URL).
 
 `.env` is gitignored. Only `.env.example` with placeholders is tracked.
 
@@ -206,6 +217,11 @@ cost/benefit -> rounding. Never edit the algorithm to force a match.
   `.env.example` still shows `6543?pgbouncer=true`; treat that as a template
   inconsistency and prefer session pooler for `DATABASE_URL`.
 - IPv6-only direct connections: use session pooler if the network is IPv4-only.
+- Supabase Free auto-pauses low-activity projects after ~7 days.
+  `vercel.json` + `.github/workflows/keep-alive.yml` keep it awake by hitting
+  `/api/keep-alive`. They prevent pausing but cannot resume an already paused
+  project — that requires Dashboard -> Resume project. Never commit real
+  `CRON_SECRET` or `KEEP_ALIVE_URL` values.
 
 ## 12. Definition of Done for a Feature
 

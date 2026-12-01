@@ -1,0 +1,31 @@
+name: Supabase keep-alive
+
+# Supabase Free dapat di-pause bila tidak ada aktivitas database selama ~7 hari.
+# Workflow ini menjaga aktivitas dengan memanggil endpoint keep-alive tiap 6 jam.
+# Dua repository secrets yang wajib diisi:
+#   KEEP_ALIVE_URL - URL produksi, contoh: https://kulinerpedia.vercel.app
+#   CRON_SECRET    - sama dengan CRON_SECRET di Vercel (min. 16 karakter)
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Panggil endpoint keep-alive
+        env:
+          KEEP_ALIVE_URL: ${{ secrets.KEEP_ALIVE_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$KEEP_ALIVE_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "KEEP_ALIVE_URL atau CRON_SECRET belum diisi di GitHub Secrets."
+            exit 1
+          fi
+          URL="${KEEP_ALIVE_URL%/}/api/keep-alive"
+          echo "Menghubungi $URL"
+          curl --fail --silent --show-error \
+            --header "Authorization: Bearer $CRON_SECRET" \
+            "$URL"

@@ -176,6 +176,7 @@ Copy-Item .env.example .env
 | `DIRECT_URL` | Direct connection used by Prisma CLI for migrations, seed, and Studio |
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL used by Supabase Auth |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable key used by browser and server Supabase clients |
+| `CRON_SECRET` | Random string (min. 16 chars) authorizing keep-alive requests |
 
 Supabase Auth uses the project URL and publishable key; it does not use a
 PostgreSQL connection string. The existing Prisma data layer still requires
@@ -229,6 +230,34 @@ If a previous attempt already failed, clean up the failed record before retrying
    ```
 
 4. Run `npm run db:deploy` and `npm run db:seed` again.
+
+### Keeping Supabase Free awake
+
+Supabase pauses Free-plan projects with too little database activity over a
+7-day window. A daily automated query is usually enough to keep the project
+active, so visitors do not need to use the app for this to work.
+
+Two schedulers call `GET /api/keep-alive`, which runs a lightweight Prisma
+query and returns JSON. The endpoint rejects requests without the correct
+`Authorization: Bearer <CRON_SECRET>` header.
+
+| Scheduler | Where | Frequency |
+| --- | --- | --- |
+| Vercel Cron | `vercel.json` | Once a day (Hobby plan limit) |
+| GitHub Actions | `.github/workflows/keep-alive.yml` | Every 6 hours |
+
+Setup required after deployment:
+
+1. Add `CRON_SECRET` to Vercel environment variables (random string, at least
+   16 characters). Vercel sends it automatically as the Authorization header.
+2. Add two GitHub repository secrets: `KEEP_ALIVE_URL` (your production URL,
+   e.g. `https://kulinerpedia.vercel.app`) and `CRON_SECRET` (the same value as
+   in Vercel).
+3. Trigger the workflow manually once from the Actions tab to verify it works.
+
+This prevents a pause but cannot undo one. If the project is already paused,
+open the Supabase Dashboard, select the project, and click **Resume project**.
+The scheduled jobs will continue working after the project is back.
 
 ---
 
