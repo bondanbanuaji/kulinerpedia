@@ -1,239 +1,293 @@
-# kulinerpedia
+<div align="center">
 
-**Temukan Kuliner Terbaik di Purwakarta.**
+# KulinerPedia
 
-Sistem pendukung keputusan (SPK) berbasis web untuk meranking tempat kuliner di
-Kabupaten Purwakarta menggunakan metode **MOORA** (*Multi-Objective Optimization
-on the Basis of Ratio Analysis*).
+**Discover. Compare. Decide.**
 
-> **Status saat ini: SETUP AWAL.** Fondasi project, database, data seed, dan
-> skeleton halaman sudah siap. Seluruh logika bisnis (CRUD, MOORA, histori)
-> dilanjutkan oleh tim kelompok. Lihat [Handover Tim](#handover-tim).
+A web-based decision support system that ranks culinary destinations in Purwakarta with the MOORA method.
 
-Sumber kebutuhan: [`prdkulinerpedia.md`](./prdkulinerpedia.md) (PRD + master prompt).
+[![Next.js](https://img.shields.io/badge/Next.js-16.4.6-000000?style=flat&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![React](https://img.shields.io/badge/React-19.3.0-149eca?style=flat&logo=react&logoColor=white)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Tailwind CSS](https://img.shields.io/badge/TailwindCSS-4.3.3-06b6d4?style=flat&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Prisma](https://img.shields.io/badge/Prisma-7.10.1-2d3748?style=flat&logo=prisma&logoColor=white)](https://www.prisma.io/)
+[![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ecf8e?style=flat&logo=supabase&logoColor=white)](https://supabase.com/)
+[![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat&logo=vercel&logoColor=white)](https://vercel.com/)
+[![GitHub](https://img.shields.io/badge/GitHub-181717?style=flat&logo=github&logoColor=white)](https://github.com/bondanbanuaji/kulinerpedia)
+
+[Project brief](./prdkulinerpedia.md) · [Getting started](#getting-started) · [Roadmap](#roadmap)
+
+<br>
+
+*Initial setup release — application logic is being completed by the team.*
+
+</div>
 
 ---
 
-## Tech Stack
+## About the Project
 
-Versi berikut hasil instalasi `@latest` pada 1 Desember 2026 dan sudah
-diverifikasi dengan dokumentasi resmi (Context7 / bundled docs).
+Choosing a place to eat in Purwakarta often depends on word of mouth and personal reviews. KulinerPedia turns that subjective choice into a repeatable calculation: every venue is scored on five criteria, and MOORA converts those scores into a single optimization value. The highest value becomes the recommendation.
 
-| Komponen | Versi | Catatan |
+MOORA is used because it handles **cost** and **benefit** criteria in one model. Price and distance should pull a ranking down; variety, cleanliness, and facilities should push it up. A method that only supports one direction would lose that distinction.
+
+The application is designed for local residents, visitors who do not yet know the area, and anyone who wants a defensible shortlist rather than another review thread.
+
+This repository currently contains the foundation: architecture, database schema, seed data, and a navigable interface skeleton. Feature work continues from this base.
+
+---
+
+## Key Features
+
+*Status labels describe what exists in this repository today.*
+
+| Feature | What it delivers | Status |
 | --- | --- | --- |
-| Next.js | 16.4.6 | App Router, Cache Components + Partial Prefetching aktif |
-| React | 19.3.0 | Server Components by default |
-| TypeScript | ^5 | `strict: true` |
-| Tailwind CSS | 4.3.3 | v4 via `@import "tailwindcss"` + Turbopack plugin |
-| Prisma ORM | 7.10.1 | Generator `prisma-client` + `@prisma/adapter-pg` |
-| Supabase | PostgreSQL | Dua connection string: pooled & direct |
-| Deployment | Vercel | Auto-deploy dari branch `main` |
-
-> Prisma CLI stabilization: versi 8 masih `rc`, jadi project ini memakai 7.10.1
-> stabil agar tidak ada mismatch dengan `@prisma/client` dan adapter.
+| **Culinary Alternatives Management** | Add, edit, and delete venues with five 1–5 scores | Planned; seed data ready |
+| **MOORA Decision Calculation** | Server-side computation across all active alternatives | Planned; method documented |
+| **Transparent Calculation Process** | Decision matrix through weighted matrix to `Yi` | Reference documented |
+| **Culinary Ranking** | Alternatives sorted by `Yi`, best result highlighted | Validation targets documented |
+| **Calculation History** | Timestamped sessions with immutable result snapshots | Schema ready |
+| **Criteria Information** | Weights, types, and 1–5 scale explained | Available |
 
 ---
 
-## Menjalankan Project
+## How It Works
 
-### 1. Install dependency
+```mermaid
+flowchart LR
+    A[Explore alternatives] --> B[Understand criteria]
+    B --> C[Run MOORA]
+    C --> D[Review each step]
+    D --> E[Read final ranking]
+    E --> F[Revisit history]
+```
+
+The user journey is deliberately linear: inspect the data, understand how it is scored, run the calculation, verify the steps, then use the ranking. Each calculation is intended to be saved so results can be compared later, even if the underlying alternatives change.
+
+---
+
+## MOORA Methodology
+
+MOORA — *Multi-Objective Optimization on the Basis of Ratio Analysis* — compares alternatives by normalizing every criterion, applying the criterion weights, then reducing each row to one value.
+
+| Step | Operation | Formula |
+| --- | --- | --- |
+| 1 | Decision matrix | `X` — raw scores, one row per alternative |
+| 2 | Vector normalization | `x*ij = xij / √(Σ xij²)` per column |
+| 3 | Weight normalization | `wj = Wj / ΣWj`, with `ΣWj = 18` |
+| 4 | Weighted normalized matrix | `Yij = x*ij × wj` |
+| 5 | Optimization value | `Yi = Σ(Benefit) − Σ(Cost)` |
+| 6 | Ranking | Sort `Yi` from highest to lowest |
+
+**Cost versus benefit.** A cost criterion is one where a lower score is preferable — price and distance fall into this group, so their weighted values are subtracted. A benefit criterion is one where a higher score is preferable — variety, cleanliness, and facilities — so their values are added. Normalization is applied column by column; the direction is decided by the criterion type, not by manually inverting values. Full precision is kept during calculation, with rounding applied only for display.
+
+**Validation reference** from the project brief and cross-checked Excel sheet:
+
+| Rank | Alternative | `Yi` |
+| ---: | --- | ---: |
+| 1 | Kedai Kita (A3) | 0.2117 |
+| 2 | Restoran Bi Imas (A1) | 0.1100 |
+| 3 | RM Munjul (A2) | 0.0724 |
+| 4 | RM Soto Sadang (A4) | 0.0569 |
+| 5 | Maranggi Cibungur (A5) | 0.0303 |
+
+These values are the test oracle for the upcoming implementation. The algorithm must not be adjusted to force a match.
+
+---
+
+## Assessment Criteria
+
+All criteria use a 1–5 scale. Weights and types are fixed in v1.0.
+
+| Code | Criteria | Weight | Type |
+| --- | --- | ---: | --- |
+| C1 | Price | 5 | Cost |
+| C2 | Food Variety | 3 | Benefit |
+| C3 | Location/Distance | 2 | Cost |
+| C4 | Cleanliness | 4 | Benefit |
+| C5 | Facilities | 4 | Benefit |
+| | **Total** | **18** | |
+
+---
+
+## Technology Stack
+
+Versions below are read directly from `package.json`.
+
+| Technology | Version in use | Role |
+| --- | --- | --- |
+| Next.js | 16.4.6 | Fullstack App Router, server components, route handlers |
+| React | 19.3.0 | Interface layer |
+| TypeScript | 5.x, `strict: true` | Type safety |
+| Tailwind CSS | 4.3.3 | Styling via the Turbopack plugin |
+| Prisma ORM | 7.10.1 | Schema, migrations, typed database access |
+| `@prisma/adapter-pg` | 7.10.1 | PostgreSQL driver adapter |
+| Supabase PostgreSQL | Target database | Configured through environment variables; connection supplied by the team |
+| Vercel | Deployment target | Intended hosting from `main`; not deployed in this setup |
+| GitHub | Repository | Version control and collaboration |
+
+Supporting tooling: ESLint, `dotenv`, and `tsx` for the seed script.
+
+---
+
+## Project Architecture
+
+```mermaid
+flowchart TD
+    U[User browser] --> N[Next.js App Router]
+    N --> P[Prisma ORM with pg adapter]
+    P --> S[(Supabase PostgreSQL)]
+```
+
+Prisma CLI commands use `DIRECT_URL` so migrations bypass the connection pooler. The running application uses the pooled `DATABASE_URL`. No service key is exposed to the browser.
+
+---
+
+## Getting Started
+
+### 1. Clone and install
 
 ```bash
+git clone https://github.com/bondanbanuaji/kulinerpedia.git
+cd kulinerpedia
 npm install
 ```
 
-### 2. Siapkan environment variable
+`npm install` runs `prisma generate` automatically through `postinstall`, so the generated client is available without an extra step.
 
-Salin template lalu isi dengan connection string Supabase Anda:
+### 2. Configure environment variables
 
-```powershell
-Copy-Item .env.example .env
-```
+Copy the template and fill in your own Supabase connection strings:
 
 ```bash
 cp .env.example .env
 ```
 
-Isi `.env`:
+On Windows PowerShell:
 
-```env
-DATABASE_URL="postgresql://...pooler.supabase.com:6543/postgres?pgbouncer=true"
-DIRECT_URL="postgresql://...db.supabase.co:5432/postgres"
+```powershell
+Copy-Item .env.example .env
 ```
 
-- `DATABASE_URL` → **pooled**, dipakai aplikasi saat runtime.
-- `DIRECT_URL` → **direct**, dipakai Prisma CLI (`migrate`, `studio`, `seed`, `diff`).
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | Pooled connection used by the application at runtime |
+| `DIRECT_URL` | Direct connection used by Prisma CLI for migrations, seed, and Studio |
 
-File `.env` **tidak** masuk Git. Jangan pernah commit kredensial atau
-`service_role` key.
+The committed [`.env.example`](./.env.example) contains placeholders only. `.env` is ignored by Git — never commit real credentials.
 
-### 3. Generate Prisma Client & jalankan migrasi
+### 3. Apply the schema and seed data
 
 ```bash
-npm run db:generate   # hasil: src/generated/prisma (gitignored)
-npm run db:deploy     # menerapkan prisma/migrations/0001_init
-npm run db:seed       # 5 kriteria + 5 alternatif sesuai PRD
+npm run db:deploy
+npm run db:seed
 ```
 
-Untuk membuat migrasi baru setelah mengubah schema:
+This applies `prisma/migrations/0001_init` and inserts five criteria plus five alternatives from the project brief. For a fresh local database, `npm run db:setup` runs generate, migrate, and seed together. When you change the schema later, create a new migration with `npm run db:migrate -- --name <change_name>`.
 
-```bash
-npm run db:migrate -- --name nama_perubahan
-```
-
-Atau jalankan semuanya sekaligus untuk development lokal:
-
-```bash
-npm run db:setup
-```
-
-### 4. Jalankan server
+### 4. Start the development server
 
 ```bash
 npm run dev
 ```
 
-Buka `http://localhost:3000`.
+Open `http://localhost:3000`.
 
-### Script lain
+### Verification commands
 
-| Script | Fungsi |
+```bash
+npm run typecheck
+npm run lint
+npm run build
+```
+
+---
+
+## Project Structure
+
+```text
+kulinerpedia/
+├── prisma/
+│   ├── migrations/0001_init/       # Initial SQL migration
+│   ├── schema.prisma               # Four entities + criterion enum
+│   └── seed.ts                     # Five criteria, five alternatives
+├── prisma.config.ts                # Prisma 7 CLI configuration
+├── public/                         # Static assets
+├── src/
+│   ├── app/
+│   │   ├── alternatif/             # Alternatives page skeleton
+│   │   ├── api/                    # Reserved for handlers
+│   │   ├── histori/[id]/           # History detail skeleton
+│   │   ├── histori/                # History list skeleton
+│   │   ├── kriteria/               # Criteria information
+│   │   ├── perhitungan/            # MOORA reference and validation
+│   │   ├── globals.css             # Tailwind v4 design tokens
+│   │   ├── layout.tsx              # Root layout and navigation
+│   │   └── page.tsx                # Homepage
+│   ├── components/
+│   │   ├── alternatives/           # Reserved for CRUD UI
+│   │   ├── calculation/            # Reserved for MOORA UI
+│   │   ├── criteria/
+│   │   ├── history/
+│   │   ├── layout/                 # Header and footer
+│   │   └── ui/                     # Shared presentational components
+│   ├── lib/
+│   │   ├── constants.ts            # Single source for PRD data
+│   │   └── prisma.ts               # Prisma client singleton
+│   ├── services/                   # Reserved for data access
+│   ├── types/                      # Shared TypeScript types
+│   └── utils/                      # Reserved for helpers
+├── .env.example
+├── AGENTS.md
+├── LICENSE
+├── README.md
+└── package.json
+```
+
+Generated Prisma output lives in `src/generated/` and is intentionally gitignored.
+
+---
+
+## Project Preview
+
+No screenshots are committed to this repository yet. A gallery with desktop and mobile views of the homepage, criteria table, calculation steps, and ranking will be added once those features are implemented. This section is intentionally left as a placeholder rather than linking to images that do not exist.
+
+---
+
+## Roadmap
+
+| Area | Status |
 | --- | --- |
-| `npm run typecheck` | Cek TypeScript strict |
-| `npm run typegen` | Generate tipe route `PageProps` / `LayoutProps` |
-| `npm run lint` | ESLint |
-| `npm run build` | Production build |
-| `npm run db:studio` | Prisma Studio |
+| Next.js 16 scaffold, strict TypeScript, Tailwind v4 | Done |
+| Prisma schema, initial migration, idempotent seed | Done |
+| Navigable pages for all six routes | Done as skeleton |
+| Criteria, weights, and validation reference | Done |
+| Alternatives CRUD with server-side validation | Planned |
+| Server-side MOORA engine | Planned |
+| Interactive calculation view and ranking highlight | Planned |
+| Calculation history with immutable snapshots | Planned |
+| Unit tests against the Excel validation values | Planned |
+| Vercel deployment and production smoke test | Planned |
+| Admin authentication and editable weights | Out of scope for v1.0 |
 
 ---
 
-## Struktur Folder
+## Team & Credits
 
-```
-src/
-├── app/
-│   ├── page.tsx                 # Beranda
-│   ├── alternatif/page.tsx      # CRUD alternatif (skeleton)
-│   ├── kriteria/page.tsx        # Info kriteria & bobot
-│   ├── perhitungan/page.tsx     # MOORA (skeleton)
-│   ├── histori/page.tsx         # Daftar histori (skeleton)
-│   ├── histori/[id]/page.tsx    # Detail histori (skeleton)
-│   ├── api/                     # Tempat route handler / server action
-│   ├── layout.tsx               # Root layout, metadata, header/footer
-│   └── globals.css              # Design token Tailwind v4
-├── components/
-│   ├── layout/                  # site-header, site-footer
-│   ├── ui/                      # page-header, placeholder-card
-│   ├── alternatives/            # ← komponen CRUD oleh tim
-│   ├── criteria/
-│   ├── calculation/
-│   └── history/
-├── lib/
-│   ├── constants.ts             # Data master PRD (sumber tunggal)
-│   ├── prisma.ts                # Prisma Client singleton + adapter
-│   └── moora.ts                 # ← dibuat tim (logika MOORA server-side)
-├── services/                    # ← akses database oleh tim
-├── types/                       # Tipe bersama
-├── utils/                       # ← helper oleh tim
-└── generated/prisma/            # Hasil generate (jangan diedit)
-prisma/
-├── schema.prisma
-├── seed.ts
-└── migrations/0001_init/
-prisma.config.ts                 # Config CLI Prisma 7
-```
+**KulinerPedia** is developed by **Kelompok 2**. Roles below follow the assignment table in the [project brief](./prdkulinerpedia.md).
 
-`src/lib/constants.ts` adalah sumber tunggal untuk data PRD. `prisma/seed.ts`
-dan halaman-halaman skeleton mengimpor dari file ini — **jangan duplikasi data**.
+| Member | Role |
+| --- | --- |
+| Bondan Banuaji | Team lead |
+| Hildan Pradita | Journal and presentation |
+| Alia Azizah M. | Journal and presentation |
+| Fariz Hakim | Journal and presentation |
+| Faeruz Ahmad P. | System and Excel validation |
+| Andi Sapei | System and Excel validation |
 
 ---
 
-## Handover Tim
+## License
 
-### Sudah siap di setup awal
-
-- [x] Scaffold Next.js 16 App Router, TypeScript strict, Tailwind v4
-- [x] Konfigurasi Prisma 7 + adapter PostgreSQL + singleton client
-- [x] Schema 4 entitas: `Alternatif`, `Kriteria`, `Perhitungan`, `HasilPerhitungan`
-- [x] Migrasi awal `0001_init` (dibuat offline, tanpa perlu DB)
-- [x] Seed 5 kriteria + 5 alternatif persis PRD (idempoten via upsert)
-- [x] Layout, navigasi, design token, dan 6 route yang bisa dibuka
-- [x] Halaman kriteria lengkap (bobot, jenis, skala 1–5)
-- [x] Halaman perhitungan menampilkan rumus & target validasi Excel
-- [x] `.env.example`, `.gitignore`, README ini, `postinstall` generate client,
-      `git init` + initial commit
-
-### Tugas tim (urut sesuai PRD)
-
-**P0 — wajib**
-
-1. CRUD alternatif: tabel dari Prisma + form tambah/edit, validasi server
-   nilai 1–5, konfirmasi hapus. Pastikan histori tidak ikut berubah.
-2. `src/lib/moora.ts` — implementasi MOORA **server-side** dengan presisi penuh:
-   - `x*ij = xij / √(Σxij²)` per kolom
-   - `wj = Wj / ΣWj` (ΣWj = 18)
-   - `Yij = x*ij × wj`
-   - `Yi = Σ(C2 + C4 + C5) − Σ(C1 + C3)` (benefit − cost)
-   - Urutkan Yi terbesar; pembulatan **hanya untuk tampilan**
-3. Halaman perhitungan: tombol hitung → tampilkan 6 tahapan + ranking,
-   highlight peringkat 1, simpan hasil ke database dalam satu transaksi.
-
-**P1 — penting**
-
-4. Histori: daftar sesi + detail `/histori/[id]` dari snapshot
-   `HasilPerhitungan` (bukan FK ke alternatif).
-5. Loading / empty / error / success state dan responsive check.
-6. Unit test MOORA — bandingkan dengan target validasi di bawah.
-
-### Target validasi MOORA
-
-Dengan 5 alternatif awal PRD, hasil yang harus sama persis:
-
-| Peringkat | Alternatif | Yi |
-| ---: | --- | ---: |
-| 1 | Kedai Kita (A3) | 0,2117 |
-| 2 | Restoran Bi Imas (A1) | 0,1100 |
-| 3 | RM Munjul (A2) | 0,0724 |
-| 4 | RM Soto Sadang (A4) | 0,0569 |
-| 5 | Maranggi Cibungur (A5) | 0,0303 |
-
-Jika berbeda, periksa matriks keputusan → normalisasi vektor → normalisasi
-bobot → jenis cost/benefit → pembulatan. **Jangan mengubah algoritma agar hasil
-terlihat sama.**
-
----
-
-## Catatan Keamanan (baca sebelum deploy)
-
-Aplikasi v1 **tanpa login** (akses publik). Prisma terhubung memakai connection
-string database yang memiliki hak penuh, sehingga **Supabase RLS tidak
-melindungi query yang lewat Prisma**. Konsekuensi dan mitigasi minimal:
-
-- Lakukan validasi **client + server** untuk setiap input (nama tidak kosong,
-  nilai 1–5).
-- Batasi endpoint yang bisa menulis; jangan mengekspos service role key atau
-  connection string ke browser.
-- Pertimbangkan rate limiting / captcha sebelum membuka CRUD ke publik, atau
-  tambahkan auth admin di pengembangan lanjutan.
-- Aktifkan RLS di Supabase sebagai lapisan pertahanan untuk akses langsung
-  lewat PostgREST, dan dokumentasikan kebijakan yang dipilih tim.
-
----
-
-## Deploy ke Vercel
-
-1. Push repository ke GitHub (branch `main`).
-2. Import repository di Vercel → framework terdeteksi sebagai Next.js.
-3. Tambahkan environment variable: `DATABASE_URL` dan `DIRECT_URL`.
-4. Prisma Client di-generate otomatis lewat script `postinstall` saat
-   `npm install`, sehingga build command bawaan (`next build`) sudah cukup.
-5. Jalankan `npm run db:deploy` sekali terhadap database production, lalu
-   `npm run db:seed` bila belum ada data.
-6. Smoke test semua route pada URL production.
-
----
-
-## Timeline
-
-Target presentasi: **7 Desember 2026**. Lihat bagian timeline dan pembagian
-tugas di [`prdkulinerpedia.md`](./prdkulinerpedia.md).
+Distributed under the GNU Affero General Public License v3.0. See [LICENSE](./LICENSE) for the full text.
