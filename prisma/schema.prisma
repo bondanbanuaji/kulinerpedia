@@ -1,0 +1,73 @@
+// kulinerpedia — Prisma schema
+// Sumber: prdkulinerpedia.md (PRD), bagian struktur database & metode MOORA.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+// Prisma 7: connection URL tidak lagi didefinisikan di schema.
+// CLI membaca DIRECT_URL dari prisma.config.ts; runtime memakai adapter-pg.
+datasource db {
+  provider = "postgresql"
+}
+
+enum JenisKriteria {
+  COST
+  BENEFIT
+}
+
+/// Tempat kuliner yang dinilai. Nilai c1–c5 berada pada skala 1–5.
+model Alternatif {
+  id        Int      @id @default(autoincrement())
+  nama      String
+  c1        Int
+  c2        Int
+  c3        Int
+  c4        Int
+  c5        Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("alternatif")
+}
+
+/// Kriteria penilaian bersifat fixed sesuai PRD (bukan input pengguna).
+model Kriteria {
+  id    Int            @id
+  kode  String         @unique
+  nama  String
+  bobot Int
+  jenis JenisKriteria
+
+  @@map("kriteria")
+}
+
+/// Satu sesi perhitungan MOORA.
+model Perhitungan {
+  id               Int                 @id @default(autoincrement())
+  tanggal          DateTime            @default(now())
+  jumlahAlternatif Int
+  hasil            HasilPerhitungan[]
+
+  @@map("perhitungan")
+}
+
+/// Snapshot hasil: sengaja menyimpan nama & nilai, bukan FK ke Alternatif,
+/// agar histori tidak berubah saat alternatif diedit/dihapus.
+model HasilPerhitungan {
+  id             Int         @id @default(autoincrement())
+  perhitunganId  Int
+  perhitungan    Perhitungan @relation(fields: [perhitunganId], references: [id], onDelete: Cascade)
+  alternatifNama String
+  c1             Int
+  c2             Int
+  c3             Int
+  c4             Int
+  c5             Int
+  yi             Float
+  ranking        Int
+
+  @@index([perhitunganId])
+  @@map("hasil_perhitungan")
+}
