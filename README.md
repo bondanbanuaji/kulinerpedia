@@ -174,6 +174,13 @@ Copy-Item .env.example .env
 | --- | --- |
 | `DATABASE_URL` | Pooled connection used by the application at runtime |
 | `DIRECT_URL` | Direct connection used by Prisma CLI for migrations, seed, and Studio |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL used by Supabase Auth |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable key used by browser and server Supabase clients |
+
+Supabase Auth uses the project URL and publishable key; it does not use a
+PostgreSQL connection string. The existing Prisma data layer still requires
+`DATABASE_URL` and `DIRECT_URL`. Never expose a Supabase secret key through a
+`NEXT_PUBLIC_` variable or use it in the browser.
 
 The committed [`.env.example`](./.env.example) contains placeholders only. `.env` is ignored by Git — never commit real credentials.
 
