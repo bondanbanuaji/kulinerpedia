@@ -1,64 +1,57 @@
-import type { Metadata } from "next";
-import { PageHeader } from "@/components/ui/page-header";
-import { PlaceholderCard } from "@/components/ui/placeholder-card";
-import { ALTERNATIF } from "@/lib/constants";
+import { connection } from "next/server";
+import { Suspense } from "react";
 
-export const metadata: Metadata = {
-  title: "Alternatif",
-  description: "Kelola data tempat kuliner yang menjadi alternatif penilaian.",
+import { AlternatifManager } from "@/components/alternatives/alternatif-manager";
+import { daftarAlternatif } from "@/services/alternatif";
+import { ambilKriteria } from "@/services/kriteria";
+
+export const metadata = {
+  title: "Kelola Alternatif",
 };
 
 export default function AlternatifPage() {
   return (
-    <div className="mx-auto w-full max-w-6xl px-5 py-12">
-      <PageHeader
-        eyebrow="Data master"
-        title="Kelola Alternatif"
-        description="Daftar tempat kuliner di Kabupaten Purwakarta beserta nilai tiap kriteria pada skala 1–5."
-      />
+    <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
+      <header className="mb-6">
+        <h1 className="text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl">
+          Kelola Alternatif
+        </h1>
+        <p className="mt-2 max-w-2xl text-zinc-600">
+          Daftar tempat kuliner yang akan dihitung dengan metode MOORA. Nilai tiap kriteria memakai
+          skala 1–5. Anda dapat menambah, mengubah, atau menghapus data.
+        </p>
+      </header>
 
-      <div className="overflow-hidden rounded-xl border border-border bg-surface">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px] text-left text-sm">
-            <thead className="border-b border-border bg-[#faf9f7] text-xs uppercase tracking-wide text-muted">
-              <tr>
-                <th className="px-4 py-3 font-medium">Kode</th>
-                <th className="px-4 py-3 font-medium">Nama tempat kuliner</th>
-                <th className="px-4 py-3 font-medium">C1</th>
-                <th className="px-4 py-3 font-medium">C2</th>
-                <th className="px-4 py-3 font-medium">C3</th>
-                <th className="px-4 py-3 font-medium">C4</th>
-                <th className="px-4 py-3 font-medium">C5</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {ALTERNATIF.map((alternatif) => (
-                <tr key={alternatif.kode}>
-                  <td className="px-4 py-3 font-mono text-xs text-muted">
-                    {alternatif.kode}
-                  </td>
-                  <td className="px-4 py-3 font-medium">{alternatif.nama}</td>
-                  <td className="px-4 py-3">{alternatif.c1}</td>
-                  <td className="px-4 py-3">{alternatif.c2}</td>
-                  <td className="px-4 py-3">{alternatif.c3}</td>
-                  <td className="px-4 py-3">{alternatif.c4}</td>
-                  <td className="px-4 py-3">{alternatif.c5}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div className="mt-6">
-        <PlaceholderCard title="Dilanjutkan oleh tim">
-          Tampilan di atas masih memakai data statis dari PRD. Tugas tim:
-          menghubungkan tabel ke Prisma, membuat form tambah/edit dengan
-          validasi nilai 1–5 di client dan server, serta konfirmasi sebelum
-          menghapus. Histori perhitungan tidak boleh berubah saat alternatif
-          dihapus.
-        </PlaceholderCard>
-      </div>
+      <Suspense fallback={<p className="text-sm text-zinc-500">Memuat data alternatif…</p>}>
+        <DaftarAlternatif />
+      </Suspense>
     </div>
   );
+}
+
+async function DaftarAlternatif() {
+  await connection(); // data selalu dibaca saat request, tidak di-prerender saat build
+
+  let data: Awaited<ReturnType<typeof muatData>> | null = null;
+  try {
+    data = await muatData();
+  } catch (error) {
+    console.error("Halaman alternatif:", error);
+  }
+
+  if (!data) {
+    return (
+      <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+        Data tidak dapat dimuat dari database. Pastikan koneksi Supabase aktif dan seed sudah
+        dijalankan.
+      </div>
+    );
+  }
+
+  return <AlternatifManager alternatif={data.alternatif} kriteria={data.kriteria} />;
+}
+
+async function muatData() {
+  const [alternatif, kriteria] = await Promise.all([daftarAlternatif(), ambilKriteria()]);
+  return { alternatif, kriteria };
 }

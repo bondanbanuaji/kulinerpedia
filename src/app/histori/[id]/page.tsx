@@ -1,48 +1,58 @@
-import { Suspense } from "react";
-import type { Metadata } from "next";
 import Link from "next/link";
-import { PageHeader } from "@/components/ui/page-header";
-import { PlaceholderCard } from "@/components/ui/placeholder-card";
+import { notFound } from "next/navigation";
+import { connection } from "next/server";
+import { Suspense } from "react";
 
-export const metadata: Metadata = {
-  title: "Detail Histori",
-  description: "Detail satu sesi perhitungan MOORA.",
-};
+import { HasilSesi } from "@/components/calculation/hasil-sesi";
+import { detailHistori, type DetailHistori } from "@/services/perhitungan";
 
-function DetailHistori({ id }: { id: string }) {
+type Props = { params: Promise<{ id: string }> };
+
+export default function DetailHistoriPage({ params }: Props) {
   return (
-    <PlaceholderCard title="Detail belum dihubungkan">
-      ID histori: <code className="font-mono text-xs">{id}</code>. Tugas tim:
-      ambil satu baris Perhitungan beserta relasi HasilPerhitungan, lalu
-      tampilkan snapshot alternatif, nilai Yi, dan ranking pada saat
-      perhitungan dijalankan.
-    </PlaceholderCard>
+    <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
+      <Link href="/histori" className="text-sm text-emerald-700 hover:underline">
+        ← Kembali ke histori
+      </Link>
+      <header className="mb-6 mt-3">
+        <h1 className="text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl">
+          Detail Histori
+        </h1>
+        <p className="mt-2 max-w-2xl text-zinc-600">
+          Snapshot alternatif, nilai, dan peringkat pada saat perhitungan dijalankan.
+        </p>
+      </header>
+
+      <Suspense fallback={<p className="text-sm text-zinc-500">Memuat detail histori…</p>}>
+        <IsiDetail params={params} />
+      </Suspense>
+    </div>
   );
 }
 
-export default function DetailHistoriPage(
-  props: PageProps<"/histori/[id]">,
-) {
-  return (
-    <div className="mx-auto w-full max-w-6xl px-5 py-12">
-      <PageHeader
-        eyebrow="Arsip perhitungan"
-        title="Detail Histori"
-        description="Snapshot data alternatif dan hasil ranking pada satu sesi perhitungan."
-      />
+async function IsiDetail({ params }: Props) {
+  await connection();
+  const { id: idTeks } = await params;
+  const id = Number(idTeks);
+  if (!Number.isInteger(id) || id <= 0) notFound();
 
-      <Suspense
-        fallback={<p className="text-sm text-muted">Memuat detail histori…</p>}
-      >
-        {props.params.then(({ id }) => <DetailHistori id={id} />)}
-      </Suspense>
+  let detail: DetailHistori | null = null;
+  let gagal = false;
+  try {
+    detail = await detailHistori(id);
+  } catch (error) {
+    console.error("Detail histori:", error);
+    gagal = true;
+  }
 
-      <Link
-        href="/histori"
-        className="mt-6 inline-block text-sm text-accent hover:underline"
-      >
-        ← Kembali ke histori
-      </Link>
-    </div>
-  );
+  if (gagal) {
+    return (
+      <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+        Detail histori tidak dapat dimuat dari database.
+      </div>
+    );
+  }
+  if (!detail) notFound();
+
+  return <HasilSesi detail={detail} />;
 }
