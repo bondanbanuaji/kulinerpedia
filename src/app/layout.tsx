@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     "Bandingkan tempat kuliner di Purwakarta pakai lima kriteria dan metode MOORA.",
 };
 
-const temaAwal = `try{var t=localStorage.getItem('kulinerpedia-tema');if(t==='gelap'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}`;
+const temaAwal = `try{if(localStorage.getItem('kulinerpedia-tema')==='gelap')document.documentElement.classList.add('dark')}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

@@ -9,6 +9,8 @@ const tanggal = new Intl.DateTimeFormat("id-ID", {
   year: "numeric",
 });
 
+export const instant = false;
+
 export default async function DashboardPage() {
   const [jumlahAlternatif, jumlahKriteria, jumlahSesi, histori] = await Promise.all([
     prisma.alternatif.count(),
