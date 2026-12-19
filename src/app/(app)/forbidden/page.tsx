@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+export const instant = false;
+
 export default function ForbiddenPage() {
   return (
     <div className="mx-auto max-w-lg py-20 text-center">

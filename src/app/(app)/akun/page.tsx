@@ -1,7 +1,12 @@
+import { connection } from "next/server";
+
 import { FormNama, FormSandi } from "@/components/account/akun-form";
 import { requireUser } from "@/lib/auth";
 
+export const instant = false;
+
 export default async function AkunPage() {
+  await connection();
   const user = await requireUser();
 
   return (

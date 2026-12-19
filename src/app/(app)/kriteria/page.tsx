@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui/page-header";
 import { KRITERIA, TOTAL_BOBOT } from "@/lib/constants";
 
+export const instant = false;
+
 export const metadata: Metadata = {
   title: "Kriteria",
   description: "Lima kriteria, bobot, dan cara menilainya.",

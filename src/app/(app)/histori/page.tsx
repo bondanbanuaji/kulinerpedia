@@ -8,6 +8,7 @@ import { angka, tanggalWib } from "@/utils/format";
 export const metadata = {
   title: "Riwayat hitungan",
 };
+export const instant = false;
 
 export default function HistoriPage() {
   return (

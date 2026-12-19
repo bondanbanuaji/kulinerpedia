@@ -7,8 +7,10 @@ import { daftarAlternatif } from "@/services/alternatif";
 import { ambilKriteria } from "@/services/kriteria";
 
 export const metadata = { title: "Alternatif" };
+export const instant = false;
 
 export default async function AlternatifPage() {
+  await connection();
   const user = await requireUser();
 
   return (

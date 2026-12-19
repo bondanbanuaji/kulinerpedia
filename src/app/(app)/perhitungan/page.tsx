@@ -13,6 +13,7 @@ import { detailHistori, type DetailHistori } from "@/services/perhitungan";
 export const metadata = {
   title: "Perhitungan MOORA",
 };
+export const instant = false;
 
 type Props = { searchParams: Promise<{ hasil?: string | string[] }> };
 

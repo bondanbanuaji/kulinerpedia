@@ -6,6 +6,8 @@ import { Suspense } from "react";
 import { HasilSesi } from "@/components/calculation/hasil-sesi";
 import { detailHistori, type DetailHistori } from "@/services/perhitungan";
 
+export const instant = false;
+
 type Props = { params: Promise<{ id: string }> };
 
 export default function DetailHistoriPage({ params }: Props) {
