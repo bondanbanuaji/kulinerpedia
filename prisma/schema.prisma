@@ -17,6 +17,11 @@ enum JenisKriteria {
   BENEFIT
 }
 
+enum Role {
+  admin
+  user
+}
+
 /// Tempat kuliner yang dinilai. Nilai c1–c5 berada pada skala 1–5.
 model Alternatif {
   id        Int      @id @default(autoincrement())
@@ -41,6 +46,18 @@ model Kriteria {
   jenis JenisKriteria
 
   @@map("kriteria")
+}
+
+/// Profil pengguna. Baris dibuat otomatis oleh trigger saat auth.users bertambah.
+/// role: "admin" atau "user".
+model Profile {
+  id        String   @id @db.Uuid
+  nama      String
+  role      Role     @default(user)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("profiles")
 }
 
 /// Satu sesi perhitungan MOORA.

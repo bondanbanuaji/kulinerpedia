@@ -1,14 +1,14 @@
 /**
- * Target validasi dari Excel kelompok yang sudah di-crosscheck (PRD bagian "Hasil Validasi").
+ * Target validasi dari Tabel 7 jurnal (hasil perhitungan Excel yang sudah di-crosscheck).
  * Dipakai untuk menampilkan tanda "identik dengan Excel" saat data yang dihitung
  * adalah 5 alternatif default.
  */
 export const TARGET_EXCEL: { nama: string; yi: number; ranking: number }[] = [
-  { nama: "Kedai Kita", yi: 0.2117, ranking: 1 },
-  { nama: "Restoran Bi Imas", yi: 0.11, ranking: 2 },
-  { nama: "RM Munjul", yi: 0.0724, ranking: 3 },
-  { nama: "RM Soto Sadang", yi: 0.0569, ranking: 4 },
-  { nama: "Maranggi Cibungur", yi: 0.0303, ranking: 5 },
+  { nama: "Kedai Kita", yi: 0.1943, ranking: 1 },
+  { nama: "Restoran Bi Imas", yi: 0.1573, ranking: 2 },
+  { nama: "RM Munjul", yi: 0.0874, ranking: 3 },
+  { nama: "Maranggi Cibungur", yi: 0.0453, ranking: 4 },
+  { nama: "RM Soto Sadang", yi: 0.0072, ranking: 5 },
 ];
 
 const kunci = (s: string) => s.trim().toLowerCase();

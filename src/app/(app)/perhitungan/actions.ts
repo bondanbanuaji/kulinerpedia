@@ -3,12 +3,14 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
+import { requireUser } from "@/lib/auth";
 import { hitungDanSimpan } from "@/services/perhitungan";
 
 export type StatusHitung = { message: string } | null;
 
 /** Tombol "Hitung": hitung MOORA di server, simpan histori, lalu tampilkan hasilnya. */
 export async function jalankanPerhitungan(_prev: StatusHitung): Promise<StatusHitung> {
+  await requireUser();
   let id: number;
   try {
     id = await hitungDanSimpan();

@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 
-import { jalankanPerhitungan } from "@/app/perhitungan/actions";
+import { jalankanPerhitungan } from "@/app/(app)/perhitungan/actions";
 
 export function TombolHitung({
   label = "Hitung",
@@ -18,12 +18,12 @@ export function TombolHitung({
       <button
         type="submit"
         disabled={pending || disabled}
-        className="rounded-lg bg-emerald-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+        className="h-11 rounded-lg bg-foreground px-6 text-sm font-medium text-background transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {pending ? "Menghitung…" : label}
       </button>
       {status && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-sm text-negative">
           {status.message}
         </p>
       )}

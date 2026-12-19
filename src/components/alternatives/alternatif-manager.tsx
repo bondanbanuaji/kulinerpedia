@@ -2,7 +2,11 @@
 
 import { useActionState, useState, useTransition, type FormEvent } from "react";
 
-import { hapusAlternatif, simpanAlternatif, type StatusAksi } from "@/app/alternatif/actions";
+import {
+  hapusAlternatif,
+  simpanAlternatif,
+  type StatusAksi,
+} from "@/app/(app)/alternatif/actions";
 import {
   FIELD_NILAI,
   NAMA_MAKS,
@@ -31,9 +35,11 @@ type ModeForm = { jenis: "tambah" } | { jenis: "edit"; data: AlternatifItem } | 
 export function AlternatifManager({
   alternatif,
   kriteria,
+  bisaKelola = false,
 }: {
   alternatif: AlternatifItem[];
   kriteria: KriteriaItem[];
+  bisaKelola?: boolean;
 }) {
   const [mode, setMode] = useState<ModeForm>(null);
   const [akanDihapus, setAkanDihapus] = useState<AlternatifItem | null>(null);
@@ -49,16 +55,19 @@ export function AlternatifManager({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-zinc-600">
-          {alternatif.length} alternatif terdaftar. Klik baris tabel untuk mengedit.
+        <p className="text-sm text-muted">
+          {alternatif.length} tempat kuliner
+          {bisaKelola ? ". Klik baris untuk mengubah." : "."}
         </p>
-        <button
-          type="button"
-          onClick={() => bukaForm({ jenis: "tambah" })}
-          className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
-        >
-          + Tambah Alternatif
-        </button>
+        {bisaKelola && (
+          <button
+            type="button"
+            onClick={() => bukaForm({ jenis: "tambah" })}
+            className="h-10 rounded-lg bg-foreground px-5 text-sm font-medium text-background transition-opacity hover:opacity-90"
+          >
+            Tambah tempat kuliner
+          </button>
+        )}
       </div>
 
       {pesan && (
@@ -66,15 +75,15 @@ export function AlternatifManager({
           role="status"
           className={`rounded-lg border px-4 py-3 text-sm ${
             pesan.ok
-              ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-              : "border-red-200 bg-red-50 text-red-800"
+              ? "border-border bg-raised text-positive"
+              : "border-border bg-raised text-negative"
           }`}
         >
           {pesan.teks}
         </div>
       )}
 
-      {mode && (
+      {bisaKelola && mode && (
         <FormAlternatif
           key={formKey}
           mode={mode}
@@ -87,78 +96,83 @@ export function AlternatifManager({
         />
       )}
 
-      <div className="overflow-x-auto rounded-xl border border-zinc-200 bg-white">
+      <div className="overflow-x-auto rounded-xl border border-border bg-surface">
         <table className="w-full min-w-[640px] text-sm">
-          <thead className="bg-zinc-50 text-left text-xs uppercase tracking-wide text-zinc-500">
+          <thead className="border-b border-border text-left text-xs text-muted">
             <tr>
-              <th className="px-4 py-3">No</th>
-              <th className="px-4 py-3">Nama Tempat Kuliner</th>
+              <th className="px-5 py-3 font-normal">Kode</th>
+              <th className="px-5 py-3 font-normal">Nama tempat kuliner</th>
               {kriteria.map((k) => (
-                <th key={k.kode} className="px-3 py-3 text-center" title={k.nama}>
+                <th key={k.kode} className="px-3 py-3 text-center font-normal" title={k.nama}>
                   {k.kode}
-                  <span className="block text-[10px] font-normal normal-case text-zinc-400">
-                    {k.nama} · {k.jenis === "COST" ? "cost" : "benefit"}
+                  <span className="mt-1 block font-mono text-[11px] text-muted">
+                    {k.jenis === "COST" ? "cost" : "benefit"}
                   </span>
                 </th>
               ))}
-              <th className="px-4 py-3 text-right">Aksi</th>
+              {bisaKelola && <th className="px-5 py-3 text-right font-normal">Aksi</th>}
             </tr>
           </thead>
-          <tbody className="divide-y divide-zinc-100">
+          <tbody className="divide-y divide-border">
             {alternatif.length === 0 && (
               <tr>
-                <td colSpan={kriteria.length + 3} className="px-4 py-10 text-center text-zinc-500">
-                  Belum ada alternatif. Tambahkan tempat kuliner pertama.
+                <td
+                  colSpan={bisaKelola ? kriteria.length + 3 : kriteria.length + 2}
+                  className="px-5 py-10 text-center text-muted"
+                >
+                  Belum ada tempat kuliner
                 </td>
               </tr>
             )}
             {alternatif.map((a, i) => (
               <tr
                 key={a.id}
-                onClick={() => bukaForm({ jenis: "edit", data: a })}
-                className={`cursor-pointer hover:bg-emerald-50/60 ${
-                  mode?.jenis === "edit" && mode.data.id === a.id ? "bg-emerald-50" : ""
-                }`}
+                onClick={bisaKelola ? () => bukaForm({ jenis: "edit", data: a }) : undefined}
+                className={`transition-colors hover:bg-raised ${
+                  bisaKelola ? "cursor-pointer" : ""
+                } ${mode?.jenis === "edit" && mode.data.id === a.id ? "bg-raised" : ""}`}
               >
-                <td className="px-4 py-3 text-zinc-500">A{i + 1}</td>
-                <td className="px-4 py-3 font-medium text-zinc-900">{a.nama}</td>
+                <td className="px-5 py-3 font-mono text-xs text-muted">A{i + 1}</td>
+                <td className="px-5 py-3">{a.nama}</td>
                 {FIELD_NILAI.map((f) => (
-                  <td key={f} className="px-3 py-3 text-center tabular-nums">
+                  <td key={f} className="px-3 py-3 text-center font-mono tabular-nums">
                     {a[f]}
                   </td>
                 ))}
-                <td className="px-4 py-3 text-right">
-                  <div className="inline-flex gap-2">
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        bukaForm({ jenis: "edit", data: a });
-                      }}
-                      className="rounded-md border border-zinc-300 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
-                    >
-                      Edit
-                    </button>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setPesan(null);
-                        setAkanDihapus(a);
-                      }}
-                      className="rounded-md border border-red-200 px-2.5 py-1 text-xs font-medium text-red-700 hover:bg-red-50"
-                    >
-                      Hapus
-                    </button>
-                  </div>
-                </td>
+                {bisaKelola && (
+                  <td className="px-5 py-3 text-right">
+                    <div className="inline-flex gap-2">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          bukaForm({ jenis: "edit", data: a });
+                        }}
+                        className="rounded-lg border border-border px-3 py-1.5 text-xs transition-colors hover:bg-raised"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setPesan(null);
+                          setAkanDihapus(a);
+                        }}
+                        className="rounded-lg border border-border px-3 py-1.5 text-xs text-negative transition-colors hover:bg-raised"
+                      >
+                        Hapus
+                      </button>
+                    </div>
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>
         </table>
       </div>
 
-      {akanDihapus && (
+      {bisaKelola && akanDihapus && (
         <DialogHapus
           item={akanDihapus}
           onBatal={() => setAkanDihapus(null)}
@@ -212,21 +226,21 @@ function FormAlternatif({
       action={formAction}
       onSubmit={onSubmit}
       noValidate
-      className="space-y-4 rounded-xl border border-emerald-200 bg-emerald-50/40 p-4 sm:p-5"
+      className="space-y-4 rounded-xl border border-border bg-raised p-4 sm:p-5"
     >
       <div className="flex items-center justify-between">
-        <h2 className="font-semibold text-zinc-900">
-          {awal ? `Edit: ${awal.nama}` : "Tambah Alternatif Baru"}
+        <h2 className="font-medium text-foreground">
+          {awal ? `Edit: ${awal.nama}` : "Tambah tempat kuliner"}
         </h2>
-        <button type="button" onClick={onBatal} className="text-sm text-zinc-500 hover:text-zinc-800">
-          Tutup ✕
+        <button type="button" onClick={onBatal} className="text-sm text-muted hover:text-foreground">
+          Tutup
         </button>
       </div>
 
       {awal && <input type="hidden" name="id" value={awal.id} />}
 
       <div>
-        <label htmlFor="nama" className="mb-1 block text-sm font-medium text-zinc-700">
+        <label htmlFor="nama" className="mb-1 block text-sm font-medium text-foreground">
           Nama tempat kuliner
         </label>
         <input
@@ -236,9 +250,9 @@ function FormAlternatif({
           maxLength={NAMA_MAKS}
           required
           placeholder="Contoh: Sate Maranggi Hj. Yetty"
-          className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200"
+          className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:border-accent focus:outline-none"
         />
-        {errors.nama && <p className="mt-1 text-xs text-red-600">{errors.nama}</p>}
+        {errors.nama && <p className="mt-1 text-xs text-negative">{errors.nama}</p>}
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
@@ -247,9 +261,9 @@ function FormAlternatif({
           if (!field) return null;
           return (
             <div key={k.kode}>
-              <label htmlFor={field} className="mb-1 block text-sm font-medium text-zinc-700">
+              <label htmlFor={field} className="mb-1 block text-sm font-medium text-foreground">
                 {k.kode} {k.nama}
-                <span className="block text-[11px] font-normal text-zinc-500">
+                <span className="block text-[11px] font-normal text-muted">
                   {k.jenis === "COST" ? "cost: makin kecil makin baik" : "benefit: makin besar makin baik"}
                 </span>
               </label>
@@ -258,7 +272,7 @@ function FormAlternatif({
                 name={field}
                 defaultValue={awal ? String(awal[field]) : ""}
                 required
-                className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200"
+                className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:border-accent focus:outline-none"
               >
                 <option value="" disabled>
                   Pilih 1–5
@@ -269,14 +283,14 @@ function FormAlternatif({
                   </option>
                 ))}
               </select>
-              {errors[field] && <p className="mt-1 text-xs text-red-600">{errors[field]}</p>}
+              {errors[field] && <p className="mt-1 text-xs text-negative">{errors[field]}</p>}
             </div>
           );
         })}
       </div>
 
       {status && !status.ok && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-sm text-negative">
           {status.message}
         </p>
       )}
@@ -285,14 +299,14 @@ function FormAlternatif({
         <button
           type="submit"
           disabled={pending}
-          className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+          className="rounded-lg bg-foreground px-5 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90 disabled:opacity-50"
         >
-          {pending ? "Menyimpan…" : awal ? "Simpan Perubahan" : "Tambah"}
+          {pending ? "Menyimpan…" : awal ? "Simpan" : "Tambah"}
         </button>
         <button
           type="button"
           onClick={onBatal}
-          className="rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50"
+          className="rounded-lg border border-border bg-background px-4 py-2 text-sm font-medium text-foreground hover:bg-raised"
         >
           Batal
         </button>
@@ -321,22 +335,21 @@ function DialogHapus({
       onClick={() => !pending && onBatal()}
     >
       <div
-        className="w-full max-w-sm rounded-xl bg-white p-5 shadow-xl"
+        className="w-full max-w-sm rounded-xl bg-background p-5"
         onClick={(e) => e.stopPropagation()}
       >
-        <h2 id="judul-hapus" className="text-lg font-semibold text-zinc-900">
-          Hapus alternatif?
+        <h2 id="judul-hapus" className="text-lg font-medium text-foreground">
+          Hapus tempat ini?
         </h2>
-        <p className="mt-2 text-sm text-zinc-600">
-          <strong>{item.nama}</strong> akan dihapus dari daftar alternatif. Histori perhitungan yang
-          sudah tersimpan tidak ikut berubah.
+        <p className="mt-2 text-sm text-muted">
+          <strong>{item.nama}</strong> akan keluar dari daftar. Histori lama tetap ada.
         </p>
         <div className="mt-5 flex justify-end gap-2">
           <button
             type="button"
             onClick={onBatal}
             disabled={pending}
-            className="rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50"
+            className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-raised"
           >
             Batal
           </button>
@@ -349,7 +362,7 @@ function DialogHapus({
                 onSelesai(status);
               })
             }
-            className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-60"
+            className="rounded-lg bg-negative px-5 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90 disabled:opacity-50"
           >
             {pending ? "Menghapus…" : "Ya, hapus"}
           </button>

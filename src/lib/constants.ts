@@ -40,7 +40,7 @@ export const KRITERIA: readonly KriteriaInfo[] = [
     skalaSatu: "Sangat dekat",
     skalaLima: "Sangat jauh",
     deskripsi:
-      "Jarak tempuh dari pusat Purwakarta. Merupakan kriteria cost, sehingga nilai yang lebih rendah lebih baik.",
+      "Skor jarak hasil konversi dari skor lokasi. Merupakan kriteria cost, sehingga nilai yang lebih rendah (lebih dekat) lebih baik.",
   },
   {
     kode: "C4",
@@ -65,20 +65,23 @@ export const KRITERIA: readonly KriteriaInfo[] = [
 ];
 
 export const ALTERNATIF: readonly AlternatifSeed[] = [
-  { kode: "A1", nama: "Restoran Bi Imas", c1: 4, c2: 4, c3: 5, c4: 5, c5: 4 },
-  { kode: "A2", nama: "RM Munjul", c1: 5, c2: 3, c3: 4, c4: 4, c5: 5 },
+  { kode: "A1", nama: "Restoran Bi Imas", c1: 4, c2: 4, c3: 1, c4: 5, c5: 4 },
+  { kode: "A2", nama: "RM Munjul", c1: 5, c2: 3, c3: 2, c4: 4, c5: 5 },
   { kode: "A3", nama: "Kedai Kita", c1: 3, c2: 5, c3: 3, c4: 5, c5: 5 },
-  { kode: "A4", nama: "RM Soto Sadang", c1: 4, c2: 3, c3: 2, c4: 3, c5: 3 },
-  { kode: "A5", nama: "Maranggi Cibungur", c1: 4, c2: 3, c3: 4, c4: 3, c5: 3 },
+  { kode: "A4", nama: "RM Soto Sadang", c1: 4, c2: 3, c3: 4, c4: 3, c5: 3 },
+  { kode: "A5", nama: "Maranggi Cibungur", c1: 4, c2: 3, c3: 2, c4: 3, c5: 3 },
 ];
 
-/** Hasil validasi Excel dari PRD — acuan pengujian implementasi MOORA. */
+/**
+ * Hasil validasi dari Tabel 7 jurnal (skor C3 sudah dikonversi ke skor jarak).
+ * Acuan pengujian implementasi MOORA.
+ */
 export const VALIDASI_MOORA: readonly HasilValidasi[] = [
-  { ranking: 1, kode: "A3", nama: "Kedai Kita", yi: 0.2117 },
-  { ranking: 2, kode: "A1", nama: "Restoran Bi Imas", yi: 0.1100 },
-  { ranking: 3, kode: "A2", nama: "RM Munjul", yi: 0.0724 },
-  { ranking: 4, kode: "A4", nama: "RM Soto Sadang", yi: 0.0569 },
-  { ranking: 5, kode: "A5", nama: "Maranggi Cibungur", yi: 0.0303 },
+  { ranking: 1, kode: "A3", nama: "Kedai Kita", yi: 0.1943 },
+  { ranking: 2, kode: "A1", nama: "Restoran Bi Imas", yi: 0.1573 },
+  { ranking: 3, kode: "A2", nama: "RM Munjul", yi: 0.0874 },
+  { ranking: 4, kode: "A5", nama: "Maranggi Cibungur", yi: 0.0453 },
+  { ranking: 5, kode: "A4", nama: "RM Soto Sadang", yi: 0.0072 },
 ];
 
 export const LANGKAH_MOORA: readonly {

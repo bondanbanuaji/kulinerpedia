@@ -20,16 +20,15 @@ export default function PerhitunganPage({ searchParams }: Props) {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
       <header className="mb-6">
-        <h1 className="text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl">
+        <h1 className="text-3xl font-medium tracking-tight sm:text-4xl">
           Perhitungan MOORA
         </h1>
-        <p className="mt-2 max-w-2xl text-zinc-600">
-          Sistem menghitung peringkat seluruh alternatif dengan metode MOORA di server. Setiap
-          perhitungan otomatis tersimpan ke histori.
+        <p className="mt-2 max-w-2xl text-muted">
+          Tekan Hitung untuk mengurutkan semua tempat kuliner. Hasilnya langsung masuk histori.
         </p>
       </header>
 
-      <Suspense fallback={<p className="text-sm text-zinc-500">Memuat data perhitungan…</p>}>
+      <Suspense fallback={<p className="text-sm text-muted">Memuat data perhitungan…</p>}>
         <IsiPerhitungan searchParams={searchParams} />
       </Suspense>
     </div>
@@ -75,10 +74,10 @@ async function HasilPerhitungan({ id }: { id: number }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3">
-        <p className="text-sm text-emerald-800">
-          Perhitungan selesai dan sudah tersimpan di{" "}
-          <Link href="/histori" className="font-semibold underline underline-offset-2">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-raised px-4 py-3">
+        <p className="text-sm text-foreground">
+          Selesai. Lihat hasilnya di{" "}
+          <Link href="/histori" className="text-accent underline underline-offset-2">
             histori
           </Link>
           .
@@ -100,19 +99,19 @@ async function SebelumHitung() {
 
   if (!data) {
     return (
-      <PesanGagal teks="Data tidak dapat dimuat. Pastikan koneksi Supabase aktif dan seed sudah dijalankan." />
+      <PesanGagal teks="Data belum bisa dimuat. Cek koneksi database dulu." />
     );
   }
 
   if (!data.pratinjau) {
     return (
-      <div className="rounded-xl border border-zinc-200 bg-white p-6 text-center">
-        <p className="text-zinc-600">Belum ada alternatif untuk dihitung.</p>
+      <div className="rounded-xl border border-border bg-surface p-6 text-center">
+        <p className="text-muted">Belum ada tempat kuliner untuk dihitung.</p>
         <Link
           href="/alternatif"
-          className="mt-3 inline-block rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
+          className="mt-3 inline-block rounded-lg bg-foreground px-5 py-2 text-sm font-medium text-background transition-opacity hover:opacity-90"
         >
-          Tambah alternatif
+          Tambah tempat kuliner
         </Link>
       </div>
     );
@@ -121,31 +120,29 @@ async function SebelumHitung() {
   return (
     <div className="space-y-6">
       <section>
-        <h2 className="mb-3 text-lg font-semibold text-zinc-900">Bobot dan jenis kriteria</h2>
-        <div className="overflow-x-auto rounded-xl border border-zinc-200 bg-white">
+        <h2 className="mb-3 text-lg font-medium text-foreground">Bobot tiap kriteria</h2>
+        <div className="overflow-x-auto rounded-xl border border-border bg-surface">
           <BobotKriteria hasil={data.pratinjau} />
         </div>
       </section>
 
       <section>
         <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
-          <h2 className="text-lg font-semibold text-zinc-900">
-            Matriks keputusan ({data.jumlah} alternatif)
+          <h2 className="text-lg font-medium text-foreground">
+            Nilai awal ({data.jumlah} tempat)
           </h2>
-          <Link href="/alternatif" className="text-sm text-emerald-700 hover:underline">
-            Ubah data alternatif →
+          <Link href="/alternatif" className="text-sm text-accent hover:underline">
+            Ubah data →
           </Link>
         </div>
-        <div className="overflow-x-auto rounded-xl border border-zinc-200 bg-white">
+        <div className="overflow-x-auto rounded-xl border border-border bg-surface">
           <MatriksKeputusan hasil={data.pratinjau} />
         </div>
       </section>
 
-      <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-5">
-        <p className="mb-3 text-sm text-zinc-600">
-          Tekan <strong>Hitung</strong> untuk memproses semua alternatif di atas. Sistem akan
-          menampilkan normalisasi vektor, normalisasi bobot, matriks terbobot, nilai Yi, dan
-          peringkat akhir.
+      <div className="rounded-xl border border-border bg-raised p-5">
+        <p className="mb-3 text-sm text-muted">
+          Tekan Hitung. Kami hitung normalisasi, bobot, nilai Yi, lalu urutkan hasilnya.
         </p>
         <TombolHitung />
       </div>
@@ -167,7 +164,7 @@ async function muatPratinjau() {
 
 function PesanGagal({ teks }: { teks: string }) {
   return (
-    <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+    <div className="rounded-lg border border-border bg-raised p-4 text-sm text-negative">
       {teks}
     </div>
   );

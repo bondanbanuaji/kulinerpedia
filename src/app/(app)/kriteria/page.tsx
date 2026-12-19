@@ -4,7 +4,7 @@ import { KRITERIA, TOTAL_BOBOT } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "Kriteria",
-  description: "Kriteria, bobot, jenis, dan skala penilaian metode MOORA.",
+  description: "Lima kriteria, bobot, dan cara menilainya.",
 };
 
 export default function KriteriaPage() {
@@ -12,14 +12,14 @@ export default function KriteriaPage() {
     <div className="mx-auto w-full max-w-6xl px-5 py-12">
       <PageHeader
         eyebrow="Metode MOORA"
-        title="Informasi Kriteria"
-        description="Lima kriteria penilaian dengan bobot dan jenis yang bersifat fixed sesuai PRD. Total bobot adalah 18."
+        title="Kriteria penilaian"
+        description="Lima kriteria dengan bobot yang sudah ditetapkan. Total bobotnya 18."
       />
 
       <div className="overflow-hidden rounded-xl border border-border bg-surface">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] text-left text-sm">
-            <thead className="border-b border-border bg-[#faf9f7] text-xs uppercase tracking-wide text-muted">
+            <thead className="border-b border-border bg-raised text-xs text-muted">
               <tr>
                 <th className="px-4 py-3 font-medium">Kode</th>
                 <th className="px-4 py-3 font-medium">Kriteria</th>
@@ -46,7 +46,7 @@ export default function KriteriaPage() {
                       className={`rounded-full px-2 py-1 text-xs font-medium ${
                         kriteria.jenis === "COST"
                           ? "bg-rose-50 text-rose-700"
-                          : "bg-emerald-50 text-emerald-700"
+                          : "bg-raised text-accent"
                       }`}
                     >
                       {kriteria.jenis}
@@ -57,12 +57,12 @@ export default function KriteriaPage() {
                 </tr>
               ))}
             </tbody>
-            <tfoot className="border-t border-border bg-[#faf9f7] text-sm">
+            <tfoot className="border-t border-border bg-raised text-sm">
               <tr>
                 <td className="px-4 py-3 font-medium" colSpan={2}>
                   Total bobot
                 </td>
-                <td className="px-4 py-3 font-semibold">{TOTAL_BOBOT}</td>
+                <td className="px-4 py-3 font-medium">{TOTAL_BOBOT}</td>
                 <td className="px-4 py-3 font-mono text-xs text-muted" colSpan={4}>
                   ΣWj = 18
                 </td>
@@ -78,7 +78,7 @@ export default function KriteriaPage() {
             key={kriteria.kode}
             className="rounded-xl border border-border bg-surface p-5"
           >
-            <p className="text-sm font-semibold">
+            <p className="text-sm font-medium">
               {kriteria.kode} — {kriteria.nama}
             </p>
             <p className="mt-2 text-sm leading-7 text-muted">

@@ -10,21 +10,22 @@ const kriteria = [
   { kode: "C5", nama: "Fasilitas", bobot: 4, jenis: "BENEFIT" },
 ];
 
+// C3 adalah skor jarak hasil konversi (Tabel 4 jurnal), bukan skor lokasi mentah.
 const alternatif = [
-  { nama: "Restoran Bi Imas", nilai: [4, 4, 5, 5, 4] },
-  { nama: "RM Munjul", nilai: [5, 3, 4, 4, 5] },
+  { nama: "Restoran Bi Imas", nilai: [4, 4, 1, 5, 4] },
+  { nama: "RM Munjul", nilai: [5, 3, 2, 4, 5] },
   { nama: "Kedai Kita", nilai: [3, 5, 3, 5, 5] },
-  { nama: "RM Soto Sadang", nilai: [4, 3, 2, 3, 3] },
-  { nama: "Maranggi Cibungur", nilai: [4, 3, 4, 3, 3] },
+  { nama: "RM Soto Sadang", nilai: [4, 3, 4, 3, 3] },
+  { nama: "Maranggi Cibungur", nilai: [4, 3, 2, 3, 3] },
 ];
 
-// Nilai Yi presisi penuh dari file Excel kelompok
+// Nilai Yi presisi penuh dari perhitungan Excel pada Tabel 7 jurnal
 const excel = {
-  "Kedai Kita": 0.211653607541326,
-  "Restoran Bi Imas": 0.10995981353339,
-  "RM Munjul": 0.0723534054183771,
-  "RM Soto Sadang": 0.0568501683461779,
-  "Maranggi Cibungur": 0.0302895325831914,
+  "Kedai Kita": 0.1943283661397,
+  "Restoran Bi Imas": 0.157306004593551,
+  "RM Munjul": 0.0873638802483424,
+  "Maranggi Cibungur": 0.0453000074126912,
+  "RM Soto Sadang": 0.00718921071435588,
 };
 const urutanExcel = Object.keys(excel);
 

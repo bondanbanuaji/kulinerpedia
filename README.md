@@ -124,7 +124,7 @@ Versions below are read directly from `package.json`.
 | Prisma ORM | 7.10.1 | Schema, migrations, typed database access |
 | `@prisma/adapter-pg` | 7.10.1 | PostgreSQL driver adapter |
 | Supabase PostgreSQL | Target database | Configured through environment variables; connection supplied by the team |
-| Vercel | Deployment target | Intended hosting from `main`; not deployed in this setup |
+| Vercel | Deployment target | Auto-deploy from `main`; landing page is public, app pages require login |
 | GitHub | Repository | Version control and collaboration |
 
 Supporting tooling: ESLint, `dotenv`, and `tsx` for the seed script.
@@ -185,6 +185,8 @@ PostgreSQL connection string. The existing Prisma data layer still requires
 
 The committed [`.env.example`](./.env.example) contains placeholders only. `.env` is ignored by Git — never commit real credentials.
 
+Registration is open. The first account created in an empty database gets the `admin` role; later accounts are `user`. Supabase email confirmation is on by default, so new users must click the verification link before they can sign in. Turn it off in Supabase → Authentication → Providers → Email if you want instant access.
+
 ### 3. Apply the schema and seed data
 
 ```bash
@@ -192,7 +194,7 @@ npm run db:deploy
 npm run db:seed
 ```
 
-This applies `prisma/migrations/0001_init` and inserts five criteria plus five alternatives from the project brief. For a fresh local database, `npm run db:setup` runs generate, migrate, and seed together. When you change the schema later, create a new migration with `npm run db:migrate -- --name <change_name>`.
+This applies `prisma/migrations/0001_init` through `0004_fix_updated_at` (including the `profiles` table for auth roles) and inserts five criteria plus five alternatives from the project brief. For a fresh local database, `npm run db:setup` runs generate, migrate, and seed together. When you change the schema later, create a new migration with `npm run db:migrate -- --name <change_name>`.
 
 ### 4. Start the development server
 
@@ -333,15 +335,16 @@ The next developer should start with the first **Planned** item in the roadmap b
 | --- | --- |
 | Next.js 16 scaffold, strict TypeScript, Tailwind v4 | Done |
 | Prisma schema, initial migration, idempotent seed | Done |
-| Navigable pages for all six routes | Done as skeleton |
+| Public landing page and protected app pages | Done |
 | Criteria, weights, and validation reference | Done |
-| Alternatives CRUD with server-side validation | Planned |
-| Server-side MOORA engine | Planned |
-| Interactive calculation view and ranking highlight | Planned |
-| Calculation history with immutable snapshots | Planned |
-| Unit tests against the Excel validation values | Planned |
-| Vercel deployment and production smoke test | Planned |
-| Admin authentication and editable weights | Out of scope for v1.0 |
+| Alternatives CRUD with server-side validation | Done (admin only) |
+| Server-side MOORA engine | Done |
+| Interactive calculation view and ranking highlight | Done |
+| Calculation history with immutable snapshots | Done |
+| Validation script against the journal/Excel values | Done (`npm run` via `node scripts/validasi-moora.mjs`) |
+| Vercel deployment and production smoke test | Ready after push |
+| Login, registration, and admin/user roles | Done |
+| Editable weights | Out of scope |
 
 ---
 

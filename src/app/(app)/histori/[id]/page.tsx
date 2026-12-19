@@ -11,19 +11,20 @@ type Props = { params: Promise<{ id: string }> };
 export default function DetailHistoriPage({ params }: Props) {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
-      <Link href="/histori" className="text-sm text-emerald-700 hover:underline">
+      <Link href="/histori" className="text-sm text-accent hover:underline">
         ← Kembali ke histori
       </Link>
       <header className="mb-6 mt-3">
-        <h1 className="text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl">
-          Detail Histori
+        <h1 className="text-3xl font-medium tracking-tight text-foreground sm:text-3xl">
+          Detail hitungan
         </h1>
-        <p className="mt-2 max-w-2xl text-zinc-600">
-          Snapshot alternatif, nilai, dan peringkat pada saat perhitungan dijalankan.
+        <p className="mt-2 max-w-2xl text-muted">
+          Angka dan peringkat saat hitungan itu dijalankan. Isinya tetap, meski data sekarang
+          sudah diedit.
         </p>
       </header>
 
-      <Suspense fallback={<p className="text-sm text-zinc-500">Memuat detail histori…</p>}>
+      <Suspense fallback={<p className="text-sm text-muted">Memuat detail…</p>}>
         <IsiDetail params={params} />
       </Suspense>
     </div>
@@ -47,7 +48,7 @@ async function IsiDetail({ params }: Props) {
 
   if (gagal) {
     return (
-      <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+      <div className="rounded-lg border border-border bg-raised p-4 text-sm text-negative">
         Detail histori tidak dapat dimuat dari database.
       </div>
     );

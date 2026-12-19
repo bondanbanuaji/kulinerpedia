@@ -954,3 +954,45 @@ Target: presentasi **7 Desember 2026** (Pertemuan 13). Hari ini: 30 November 202
 - Integrasi Google Maps untuk kriteria lokasi/jarak
 - Input penilaian langsung dari survei pengguna
 - Dashboard admin untuk memoderasi alternatif
+
+---
+
+## 18. Amandemen — Autentikasi, Role, dan Revisi Data MOORA
+
+*Tambahan ini mengesampingkan bagian yang menyebut akses publik tanpa login pada implementasi v2. Teks sebelumnya tetap dipertahankan sebagai arsip kebutuhan awal.*
+
+### 18.1 Akses dan role
+
+- Halaman utama adalah landing page publik. Navigasi publik hanya memuat `Masuk` dan `Daftar`.
+- Seluruh fitur aplikasi (dashboard, alternatif, kriteria, perhitungan, histori, akun) hanya dapat diakses setelah login.
+- Pendaftaran terbuka. Pengguna baru berrole `user`; pengguna pertama saat inisialisasi database berrole `admin`.
+- `admin`: melihat seluruh data, CRUD alternatif, menjalankan perhitungan, melihat histori, mengelola akun.
+- `user`: melihat alternatif dan kriteria, menjalankan perhitungan, melihat histori, mengelola akun sendiri. Tidak dapat mengubah data master.
+- Proteksi diterapkan di middleware (`src/proxy.ts`) dan di server action (`requireUser` / `requireAdmin`), bukan hanya di tampilan.
+- Tema gelap dan terang tersedia di sidebar aplikasi.
+
+### 18.2 Revisi data C3 (lokasi/jarak)
+
+Jurnal menyatakan skor lokasi dikonversi menjadi skor jarak dengan rumus `6 − skor lokasi` sebelum dihitung sebagai kriteria cost. Implementasi sebelumnya memakai skor lokasi mentah, sehingga angka Yi dan urutan peringkat 4–5 berbeda dari Tabel 7 jurnal.
+
+Data C3 yang berlaku:
+
+| Alternatif | Skor lokasi (lama) | Skor jarak = 6 − lokasi (berlaku) |
+|---|---:|---:|
+| A1 Restoran Bi Imas | 5 | 1 |
+| A2 RM Munjul | 4 | 2 |
+| A3 Kedai Kita | 3 | 3 |
+| A4 RM Soto Sadang | 2 | 4 |
+| A5 Maranggi Cibungur | 4 | 2 |
+
+Hasil validasi yang berlaku (Tabel 7 jurnal):
+
+| Peringkat | Alternatif | Yi |
+|---:|---|---:|
+| 1 | Kedai Kita | 0,1943 |
+| 2 | Restoran Bi Imas | 0,1573 |
+| 3 | RM Munjul | 0,0874 |
+| 4 | Maranggi Cibungur | 0,0453 |
+| 5 | RM Soto Sadang | 0,0072 |
+
+Rumus MOORA tidak berubah. Perubahan hanya pada nilai C3 dan angka validasi.
