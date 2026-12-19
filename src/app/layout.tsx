@@ -22,6 +22,10 @@ export const metadata: Metadata = {
   },
   description:
     "Bandingkan tempat kuliner di Purwakarta pakai lima kriteria dan metode MOORA.",
+  icons: {
+    icon: "/favicon.ico",
+    apple: "/logo.png",
+  },
 };
 
 const temaAwal = `try{if(localStorage.getItem('kulinerpedia-tema')==='gelap')document.documentElement.classList.add('dark')}catch(e){}`;
