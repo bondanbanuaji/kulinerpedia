@@ -7,48 +7,90 @@ import { getCurrentUser } from "@/lib/auth";
 import { bangunLaporan, type TabelLaporan } from "@/lib/laporan";
 import { detailHistori } from "@/services/perhitungan";
 
-const MARGIN = 36;
+const CM = 28.3464567;
+const ATAS = 4 * CM;
+const KIRI = 4 * CM;
+const BAWAH = 3 * CM;
+const KANAN = 3 * CM;
+
 const TEKS = "#1F1B16";
 const MUTED = "#7B7266";
 const HEADER = "#EFE9DF";
 const GARIS = "#E7E3DC";
 const AKSEN = "#A6442A";
 
+type Halaman = { nomor: number };
+
+const lebarKonten = (doc: PDFKit.PDFDocument) => doc.page.width - KIRI - KANAN;
+const batasBawah = (doc: PDFKit.PDFDocument) => doc.page.height - BAWAH;
+
 function lebarKolom(jumlah: number, lebar: number): number[] {
   if (jumlah <= 2) return [lebar];
-  const tetap = 48 + 130;
+  const tetap = 34 + 86;
   const sisa = (lebar - tetap) / (jumlah - 2);
-  return [48, 130, ...Array.from({ length: jumlah - 2 }, () => sisa)];
+  return [34, 86, ...Array.from({ length: jumlah - 2 }, () => sisa)];
 }
 
-function tulisTabel(doc: PDFKit.PDFDocument, tabel: TabelLaporan, yAwal: number): number {
-  const lebar = doc.page.width - MARGIN * 2;
-  const lebarKolomTabel = lebarKolom(tabel.header.length, lebar);
-  const tinggiHeader = 16;
-  const tinggiBaris = 14;
+function tulisFooter(doc: PDFKit.PDFDocument, sesi: number, halaman: Halaman) {
+  doc.font("Helvetica").fontSize(7).fillColor(MUTED);
+  doc.text(
+    `kulinerpedia - Laporan MOORA sesi #${sesi} - Halaman ${halaman.nomor}`,
+    KIRI,
+    doc.page.height - BAWAH + 34,
+    { width: lebarKonten(doc), align: "center", lineBreak: false, ellipsis: true },
+  );
+}
+
+function halamanBaru(doc: PDFKit.PDFDocument, sesi: number, halaman: Halaman): number {
+  tulisFooter(doc, sesi, halaman);
+  doc.addPage();
+  halaman.nomor += 1;
+  return ATAS + 8;
+}
+
+function tulisTabel(
+  doc: PDFKit.PDFDocument,
+  tabel: TabelLaporan,
+  sesi: number,
+  halaman: Halaman,
+  yAwal: number,
+): number {
+  const lebar = lebarKonten(doc);
+  const kolom = lebarKolom(tabel.header.length, lebar);
+  const tinggiHeader = 15;
+  const tinggiBaris = 13;
   let y = yAwal;
 
-  if (y + tinggiHeader + tabel.baris.length * tinggiBaris > doc.page.height - 56) {
-    doc.addPage();
-    y = MARGIN + 8;
-  }
+  if (y + 34 > batasBawah(doc)) y = halamanBaru(doc, sesi, halaman);
 
-  doc.font("Helvetica-Bold").fontSize(9).fillColor(TEKS);
-  doc.text(`${tabel.nomor}. ${tabel.judul}`, MARGIN, y, { width: lebar, lineBreak: false, ellipsis: true });
-  y += 15;
+  doc.font("Helvetica-Bold").fontSize(8.5).fillColor(TEKS);
+  doc.text(`${tabel.nomor}. ${tabel.judul}`, KIRI, y, {
+    width: lebar,
+    lineBreak: false,
+    ellipsis: true,
+  });
+  y += 14;
   if (tabel.catatan) {
     doc.font("Helvetica").fontSize(7).fillColor(MUTED);
-    doc.text(tabel.catatan, MARGIN, y, { width: lebar, lineBreak: false, ellipsis: true });
+    doc.text(tabel.catatan, KIRI, y, {
+      width: lebar,
+      lineBreak: false,
+      ellipsis: true,
+    });
     y += 10;
   }
 
-  doc.rect(MARGIN, y, lebar, tinggiHeader).fill(HEADER);
-  doc.fillColor(TEKS).font("Helvetica-Bold").fontSize(7.5);
-  let x = MARGIN;
+  if (y + tinggiHeader + tabel.baris.length * tinggiBaris > batasBawah(doc)) {
+    y = halamanBaru(doc, sesi, halaman);
+  }
+
+  doc.rect(KIRI, y, lebar, tinggiHeader).fill(HEADER);
+  doc.fillColor(TEKS).font("Helvetica-Bold").fontSize(7);
+  let x = KIRI;
   tabel.header.forEach((judul, i) => {
-    const w = lebarKolomTabel[i];
-    doc.text(judul, x + 4, y + 4, {
-      width: w - 8,
+    const w = kolom[i];
+    doc.text(judul, x + 3, y + 4, {
+      width: w - 6,
       align: i < 2 ? "left" : "right",
       lineBreak: false,
       ellipsis: true,
@@ -58,30 +100,31 @@ function tulisTabel(doc: PDFKit.PDFDocument, tabel: TabelLaporan, yAwal: number)
   y += tinggiHeader;
 
   tabel.baris.forEach((isi, indeks) => {
-    if (y + tinggiBaris > doc.page.height - 48) {
-      doc.addPage();
-      y = MARGIN + 8;
-    }
+    if (y + tinggiBaris > batasBawah(doc) - 8) y = halamanBaru(doc, sesi, halaman);
     if (tabel.nomor === 6 && indeks === 0) {
-      doc.rect(MARGIN, y, lebar, tinggiBaris).fill("#F6E7E0");
+      doc.rect(KIRI, y, lebar, tinggiBaris).fill("#F6E7E0");
     }
-    doc.fillColor(TEKS).font("Helvetica").fontSize(7.5);
-    let xSel = MARGIN;
+    doc.fillColor(TEKS).font("Helvetica").fontSize(7);
+    let xSel = KIRI;
     isi.forEach((nilai, i) => {
-      const w = lebarKolomTabel[i];
-      doc.text(String(nilai), xSel + 4, y + 3, {
-        width: w - 8,
+      const w = kolom[i];
+      doc.text(String(nilai), xSel + 3, y + 3, {
+        width: w - 6,
         align: i < 2 ? "left" : "right",
         lineBreak: false,
         ellipsis: true,
       });
       xSel += w;
     });
-    doc.moveTo(MARGIN, y + tinggiBaris).lineTo(MARGIN + lebar, y + tinggiBaris).strokeColor(GARIS).stroke();
+    doc
+      .moveTo(KIRI, y + tinggiBaris)
+      .lineTo(KIRI + lebar, y + tinggiBaris)
+      .strokeColor(GARIS)
+      .stroke();
     y += tinggiBaris;
   });
 
-  return y + 14;
+  return y + 12;
 }
 
 export async function GET(
@@ -104,10 +147,13 @@ export async function GET(
   const laporan = bangunLaporan(detail);
   const doc = new PDFDocument({
     size: "A4",
-    layout: "landscape",
-    margin: MARGIN,
+    layout: "portrait",
+    margin: 0,
+    autoFirstPage: false,
     info: { Title: `Laporan MOORA sesi ${sesi}`, Author: "kulinerpedia" },
   });
+  const halaman: Halaman = { nomor: 1 };
+  doc.addPage();
 
   const potongan: Buffer[] = [];
   const selesai = new Promise<Buffer>((resolve, reject) => {
@@ -116,72 +162,62 @@ export async function GET(
     doc.on("error", reject);
   });
 
-  const lebar = doc.page.width - MARGIN * 2;
+  const lebar = lebarKonten(doc);
   const logo = path.join(process.cwd(), "public", "logo.png");
-  let xJudul = MARGIN;
+  let xJudul = KIRI;
   if (existsSync(logo)) {
     try {
-      doc.image(logo, MARGIN, MARGIN, { fit: [36, 36] });
-      xJudul = MARGIN + 44;
+      doc.image(logo, KIRI, ATAS, { fit: [30, 30] });
+      xJudul = KIRI + 36;
     } catch {
-      xJudul = MARGIN;
+      xJudul = KIRI;
     }
   }
 
-  doc.font("Helvetica-Bold").fontSize(13).fillColor(TEKS);
-  doc.text(laporan.judul, xJudul, MARGIN, {
-    width: lebar - (xJudul - MARGIN),
+  doc.font("Helvetica-Bold").fontSize(12).fillColor(TEKS);
+  doc.text(laporan.judul, xJudul, ATAS, {
+    width: lebar - (xJudul - KIRI),
     lineBreak: false,
     ellipsis: true,
   });
 
-  let y = MARGIN + 40;
+  let y = ATAS + 38;
   doc.font("Helvetica").fontSize(8).fillColor(MUTED);
   for (const meta of laporan.metadata) {
-    doc.text(meta, MARGIN, y, { width: lebar, lineBreak: false, ellipsis: true });
+    doc.text(meta, KIRI, y, { width: lebar, lineBreak: false, ellipsis: true });
     y += 11;
   }
   doc.fillColor(AKSEN).font("Helvetica-Bold").fontSize(8);
-  doc.text(laporan.ringkasan.map((r) => `${r.label}: ${r.nilai}`).join("   |   "), MARGIN, y, {
+  doc.text(laporan.ringkasan.map((r) => `${r.label}: ${r.nilai}`).join(" | "), KIRI, y, {
     width: lebar,
     lineBreak: false,
     ellipsis: true,
   });
-  y += 22;
+  y += 20;
 
-  const tinggiRumus = 16 + laporan.rumus.length * 11;
-  doc.rect(MARGIN, y, lebar, tinggiRumus).fill(HEADER);
+  const tinggiRumus = 14 + laporan.rumus.length * 10;
+  if (y + tinggiRumus > batasBawah(doc)) y = halamanBaru(doc, sesi, halaman);
+  doc.rect(KIRI, y, lebar, tinggiRumus).fill(HEADER);
   doc.fillColor(TEKS).font("Helvetica-Bold").fontSize(8);
-  doc.text("Enam tahapan perhitungan", MARGIN + 8, y + 5, {
-    width: lebar - 16,
+  doc.text("Enam tahapan perhitungan", KIRI + 6, y + 4, {
+    width: lebar - 12,
     lineBreak: false,
     ellipsis: true,
   });
-  doc.font("Helvetica").fontSize(7.5);
+  doc.font("Helvetica").fontSize(7);
   laporan.rumus.forEach((rumus, i) => {
-    doc.text(rumus, MARGIN + 8, y + 17 + i * 11, {
-      width: lebar - 16,
+    doc.text(rumus, KIRI + 6, y + 15 + i * 10, {
+      width: lebar - 12,
       lineBreak: false,
       ellipsis: true,
     });
   });
-  y += tinggiRumus + 14;
+  y += tinggiRumus + 10;
 
   for (const tabel of laporan.tabel) {
-    y = tulisTabel(doc, tabel, y);
+    y = tulisTabel(doc, tabel, sesi, halaman, y);
   }
-
-  const rentang = doc.bufferedPageRange();
-  for (let i = 0; i < rentang.count; i++) {
-    doc.switchToPage(rentang.start + i);
-    doc.font("Helvetica").fontSize(8).fillColor(MUTED);
-    doc.text(
-      `kulinerpedia - Laporan MOORA sesi #${sesi} - Halaman ${i + 1} dari ${rentang.count}`,
-      MARGIN,
-      doc.page.height - 26,
-      { width: lebar, align: "center", lineBreak: false },
-    );
-  }
+  tulisFooter(doc, sesi, halaman);
 
   doc.end();
   const buffer = await selesai;
