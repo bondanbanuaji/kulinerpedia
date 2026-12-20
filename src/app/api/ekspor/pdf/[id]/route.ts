@@ -24,8 +24,8 @@ function lebarKolom(jumlah: number, lebar: number): number[] {
 function tulisTabel(doc: PDFKit.PDFDocument, tabel: TabelLaporan, yAwal: number): number {
   const lebar = doc.page.width - MARGIN * 2;
   const lebarKolomTabel = lebarKolom(tabel.header.length, lebar);
-  const tinggiHeader = 18;
-  const tinggiBaris = 16;
+  const tinggiHeader = 16;
+  const tinggiBaris = 14;
   let y = yAwal;
 
   if (y + tinggiHeader + tabel.baris.length * tinggiBaris > doc.page.height - 56) {
@@ -33,24 +33,25 @@ function tulisTabel(doc: PDFKit.PDFDocument, tabel: TabelLaporan, yAwal: number)
     y = MARGIN + 8;
   }
 
-  doc.font("Helvetica-Bold").fontSize(10).fillColor(TEKS);
-  doc.text(`${tabel.nomor}. ${tabel.judul}`, MARGIN, y);
-  y += 16;
+  doc.font("Helvetica-Bold").fontSize(9).fillColor(TEKS);
+  doc.text(`${tabel.nomor}. ${tabel.judul}`, MARGIN, y, { width: lebar, lineBreak: false, ellipsis: true });
+  y += 15;
   if (tabel.catatan) {
-    doc.font("Helvetica").fontSize(8).fillColor(MUTED);
-    doc.text(tabel.catatan, MARGIN, y);
-    y += 12;
+    doc.font("Helvetica").fontSize(7).fillColor(MUTED);
+    doc.text(tabel.catatan, MARGIN, y, { width: lebar, lineBreak: false, ellipsis: true });
+    y += 10;
   }
 
   doc.rect(MARGIN, y, lebar, tinggiHeader).fill(HEADER);
-  doc.fillColor(TEKS).font("Helvetica-Bold").fontSize(8);
+  doc.fillColor(TEKS).font("Helvetica-Bold").fontSize(7.5);
   let x = MARGIN;
   tabel.header.forEach((judul, i) => {
     const w = lebarKolomTabel[i];
-    doc.text(judul, x + 4, y + 5, {
+    doc.text(judul, x + 4, y + 4, {
       width: w - 8,
       align: i < 2 ? "left" : "right",
       lineBreak: false,
+      ellipsis: true,
     });
     x += w;
   });
@@ -61,17 +62,18 @@ function tulisTabel(doc: PDFKit.PDFDocument, tabel: TabelLaporan, yAwal: number)
       doc.addPage();
       y = MARGIN + 8;
     }
-    if (tabel.nomor === 4 && indeks === 0) {
+    if (tabel.nomor === 6 && indeks === 0) {
       doc.rect(MARGIN, y, lebar, tinggiBaris).fill("#F6E7E0");
     }
-    doc.fillColor(TEKS).font("Helvetica").fontSize(8);
+    doc.fillColor(TEKS).font("Helvetica").fontSize(7.5);
     let xSel = MARGIN;
     isi.forEach((nilai, i) => {
       const w = lebarKolomTabel[i];
-      doc.text(String(nilai), xSel + 4, y + 4, {
+      doc.text(String(nilai), xSel + 4, y + 3, {
         width: w - 8,
         align: i < 2 ? "left" : "right",
         lineBreak: false,
+        ellipsis: true,
       });
       xSel += w;
     });
@@ -126,29 +128,42 @@ export async function GET(
     }
   }
 
-  doc.font("Helvetica-Bold").fontSize(15).fillColor(TEKS);
+  doc.font("Helvetica-Bold").fontSize(13).fillColor(TEKS);
   doc.text(laporan.judul, xJudul, MARGIN, {
     width: lebar - (xJudul - MARGIN),
     lineBreak: false,
+    ellipsis: true,
   });
 
-  let y = MARGIN + 42;
-  doc.font("Helvetica").fontSize(9).fillColor(MUTED);
+  let y = MARGIN + 40;
+  doc.font("Helvetica").fontSize(8).fillColor(MUTED);
   for (const meta of laporan.metadata) {
-    doc.text(meta, MARGIN, y);
-    y += 12;
+    doc.text(meta, MARGIN, y, { width: lebar, lineBreak: false, ellipsis: true });
+    y += 11;
   }
-  doc.fillColor(AKSEN).font("Helvetica-Bold").fontSize(9);
-  doc.text(laporan.ringkasan.map((r) => `${r.label}: ${r.nilai}`).join("   |   "), MARGIN, y);
-  y += 24;
+  doc.fillColor(AKSEN).font("Helvetica-Bold").fontSize(8);
+  doc.text(laporan.ringkasan.map((r) => `${r.label}: ${r.nilai}`).join("   |   "), MARGIN, y, {
+    width: lebar,
+    lineBreak: false,
+    ellipsis: true,
+  });
+  y += 22;
 
-  const tinggiRumus = 18 + laporan.rumus.length * 12;
+  const tinggiRumus = 16 + laporan.rumus.length * 11;
   doc.rect(MARGIN, y, lebar, tinggiRumus).fill(HEADER);
-  doc.fillColor(TEKS).font("Helvetica-Bold").fontSize(9);
-  doc.text("Rumus perhitungan", MARGIN + 8, y + 6);
-  doc.font("Helvetica").fontSize(8);
+  doc.fillColor(TEKS).font("Helvetica-Bold").fontSize(8);
+  doc.text("Enam tahapan perhitungan", MARGIN + 8, y + 5, {
+    width: lebar - 16,
+    lineBreak: false,
+    ellipsis: true,
+  });
+  doc.font("Helvetica").fontSize(7.5);
   laporan.rumus.forEach((rumus, i) => {
-    doc.text(rumus, MARGIN + 8, y + 20 + i * 12);
+    doc.text(rumus, MARGIN + 8, y + 17 + i * 11, {
+      width: lebar - 16,
+      lineBreak: false,
+      ellipsis: true,
+    });
   });
   y += tinggiRumus + 14;
 

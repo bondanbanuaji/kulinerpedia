@@ -24,67 +24,77 @@ const empat = (n: number) => angka(n, 4);
 export function bangunLaporan(detail: DetailHistori): Laporan {
   const { langkah } = detail;
   const kode = (i: number) => `A${i + 1}`;
+  const urut = [...langkah.baris].sort((a, b) => a.indeks - b.indeks);
 
   const matriks: TabelLaporan = {
     nomor: 1,
-    judul: "Matriks keputusan",
+    judul: "Matriks keputusan X",
     catatan: "Nilai asli tiap tempat kuliner, skala 1 sampai 5",
     header: ["Kode", "Tempat kuliner", ...langkah.kriteria.map((k) => k.kode)],
-    baris: [...langkah.baris]
-      .sort((a, b) => a.indeks - b.indeks)
-      .map((b) => [kode(b.indeks), b.nama, ...b.nilai]),
+    baris: urut.map((b) => [kode(b.indeks), b.nama, ...b.nilai]),
     desimal: 0,
   };
 
   const bobot: TabelLaporan = {
     nomor: 2,
-    judul: "Bobot dan normalisasi bobot",
+    judul: "Normalisasi bobot w = W / total W",
     catatan: `Total bobot ${langkah.totalBobot}`,
-    header: ["Kode", "Kriteria", "Jenis", "Bobot W", "Bobot w = W / total"],
+    header: ["Kode", "Kriteria", "Jenis", "W", "w = W / total"],
     baris: langkah.kriteria.map((k, i) => [
       k.kode,
       k.nama,
       k.jenis === "COST" ? "cost" : "benefit",
       k.bobot,
-      `${k.bobot}/${langkah.totalBobot} = ${empat(langkah.bobotNormal[i])}`,
+      empat(langkah.bobotNormal[i]),
     ]),
     desimal: 0,
   };
 
   const normalisasi: TabelLaporan = {
     nomor: 3,
-    judul: "Normalisasi vektor",
-    catatan: "Nilai dibagi akar dari jumlah kuadrat tiap kriteria",
+    judul: "Normalisasi matriks X* = X / akar(jumlah kuadrat)",
+    catatan: "Pembagi tiap kriteria ada di baris terakhir",
     header: ["Kode", "Tempat kuliner", ...langkah.kriteria.map((k) => k.kode)],
     baris: [
-      ...[...langkah.baris]
-        .sort((a, b) => a.indeks - b.indeks)
-        .map((b) => [kode(b.indeks), b.nama, ...b.normalisasi.map(empat)]),
+      ...urut.map((b) => [kode(b.indeks), b.nama, ...b.normalisasi.map(empat)]),
       ["", "Pembagi", ...langkah.pembagi.map(empat)],
     ],
     desimal: 4,
   };
 
-  const akhir: TabelLaporan = {
+  const terbobot: TabelLaporan = {
     nomor: 4,
-    judul: "Matriks terbobot, nilai Yi, dan peringkat",
-    catatan: "Diurutkan dari Yi terbesar ke terkecil",
-    header: [
-      "Rank",
-      "Kode",
-      "Tempat kuliner",
-      ...langkah.kriteria.map((k) => k.kode),
-      "Jumlah benefit",
-      "Jumlah cost",
-      "Yi",
-    ],
+    judul: "Matriks terbobot Y = w x X*",
+    catatan: "Normalisasi bobot dikalikan normalisasi matriks",
+    header: ["Kode", "Tempat kuliner", ...langkah.kriteria.map((k) => k.kode)],
+    baris: urut.map((b) => [kode(b.indeks), b.nama, ...b.terbobot.map(empat)]),
+    desimal: 4,
+  };
+
+  const optimasi: TabelLaporan = {
+    nomor: 5,
+    judul: "Nilai optimasi Yi = jumlah benefit - jumlah cost",
+    catatan: "Benefit: C2, C4, C5. Cost: C1, C3",
+    header: ["Kode", "Tempat kuliner", "Jumlah benefit", "Jumlah cost", "Yi"],
+    baris: urut.map((b) => [
+      kode(b.indeks),
+      b.nama,
+      empat(b.totalBenefit),
+      empat(b.totalCost),
+      empat(b.yi),
+    ]),
+    desimal: 4,
+  };
+
+  const peringkat: TabelLaporan = {
+    nomor: 6,
+    judul: "Peringkat akhir",
+    catatan: "Yi terbesar berada di peringkat 1",
+    header: ["Peringkat", "Kode", "Tempat kuliner", "Yi"],
     baris: langkah.peringkat.map((b) => [
       String(b.ranking),
       kode(b.indeks),
       b.nama,
-      ...b.terbobot.map(empat),
-      empat(b.totalBenefit),
-      empat(b.totalCost),
       empat(b.yi),
     ]),
     desimal: 4,
@@ -95,22 +105,23 @@ export function bangunLaporan(detail: DetailHistori): Laporan {
   return {
     judul: "Laporan Hasil Perhitungan SPK Pemilihan Tempat Kuliner Purwakarta",
     metadata: [
-      `Metode MOORA · Sesi #${detail.id}`,
+      `Metode MOORA - Sesi #${detail.id}`,
       `Dicetak ${tanggalWib(new Date())}`,
       `${detail.jumlahAlternatif} tempat kuliner`,
     ],
     rumus: [
-      "Normalisasi vektor: x*ij = xij / akar(jumlah kuadrat kolom)",
-      `Normalisasi bobot: wj = Wj / ${langkah.totalBobot}`,
-      "Matriks terbobot: Yij = x*ij x wj",
-      "Nilai optimasi: Yi = jumlah benefit terbobot - jumlah cost terbobot",
-      "Peringkat 1 adalah Yi terbesar",
+      "1. Matriks keputusan: nilai X tiap alternatif, skala 1 sampai 5",
+      `2. Normalisasi bobot: wj = Wj / ${langkah.totalBobot}`,
+      "3. Normalisasi matriks: x*ij = xij / akar(jumlah kuadrat kolom)",
+      "4. Matriks terbobot: Yij = x*ij x wj",
+      "5. Nilai optimasi: Yi = jumlah benefit terbobot - jumlah cost terbobot",
+      "6. Peringkat: Yi terbesar mendapat peringkat 1",
     ],
     ringkasan: [
       { label: "Peringkat pertama", nilai: juara ? juara.nama : "-" },
       { label: "Nilai Yi", nilai: juara ? empat(juara.yi) : "-" },
       { label: "Total bobot", nilai: String(langkah.totalBobot) },
     ],
-    tabel: [matriks, bobot, normalisasi, akhir],
+    tabel: [matriks, bobot, normalisasi, terbobot, optimasi, peringkat],
   };
 }
