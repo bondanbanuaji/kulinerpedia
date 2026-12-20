@@ -35,6 +35,7 @@ export function FormDaftar() {
               required
               minLength={2}
               autoComplete="name"
+              placeholder="Masukkan nama lengkap"
               className="mt-2 h-10 w-full rounded-lg border border-border bg-background px-3 text-sm outline-none transition-colors focus:border-accent"
             />
           </label>
@@ -45,6 +46,7 @@ export function FormDaftar() {
               type="email"
               required
               autoComplete="email"
+              placeholder="nama@email.com"
               className="mt-2 h-10 w-full rounded-lg border border-border bg-background px-3 text-sm outline-none transition-colors focus:border-accent"
             />
           </label>
@@ -56,6 +58,7 @@ export function FormDaftar() {
               required
               minLength={8}
               autoComplete="new-password"
+              placeholder="Minimal 8 karakter"
               className="mt-2 h-10 w-full rounded-lg border border-border bg-background px-3 text-sm outline-none transition-colors focus:border-accent"
             />
           </label>
@@ -67,6 +70,7 @@ export function FormDaftar() {
               required
               minLength={8}
               autoComplete="new-password"
+              placeholder="Ulangi kata sandi"
               className="mt-2 h-10 w-full rounded-lg border border-border bg-background px-3 text-sm outline-none transition-colors focus:border-accent"
             />
           </label>

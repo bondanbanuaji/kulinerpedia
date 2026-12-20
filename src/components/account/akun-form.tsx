@@ -19,6 +19,7 @@ export function FormNama({ nama }: { nama: string }) {
           required
           minLength={2}
           maxLength={100}
+          placeholder="Masukkan nama tampilan"
           className="mt-2 h-10 w-full rounded-lg border border-border bg-background px-3 text-sm outline-none transition-colors focus:border-accent"
         />
       </label>
@@ -46,6 +47,7 @@ export function FormSandi() {
           type="password"
           required
           minLength={8}
+          placeholder="Minimal 8 karakter"
           className="mt-2 h-10 w-full rounded-lg border border-border bg-background px-3 text-sm outline-none transition-colors focus:border-accent"
         />
       </label>
@@ -56,6 +58,7 @@ export function FormSandi() {
           type="password"
           required
           minLength={8}
+          placeholder="Ulangi kata sandi baru"
           className="mt-2 h-10 w-full rounded-lg border border-border bg-background px-3 text-sm outline-none transition-colors focus:border-accent"
         />
       </label>

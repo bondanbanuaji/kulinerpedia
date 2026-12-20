@@ -54,6 +54,7 @@ export function DaftarAkun({ daftar, adminId }: { daftar: Akun[]; adminId: strin
               name="nama"
               required
               minLength={2}
+              placeholder="Masukkan nama lengkap"
               className="mt-2 h-10 w-full rounded-lg border border-border bg-background px-3 text-sm outline-none transition-colors focus:border-accent"
             />
           </label>
@@ -63,6 +64,7 @@ export function DaftarAkun({ daftar, adminId }: { daftar: Akun[]; adminId: strin
               name="email"
               type="email"
               required
+              placeholder="nama@email.com"
               className="mt-2 h-10 w-full rounded-lg border border-border bg-background px-3 text-sm outline-none transition-colors focus:border-accent"
             />
           </label>
@@ -73,6 +75,7 @@ export function DaftarAkun({ daftar, adminId }: { daftar: Akun[]; adminId: strin
               type="password"
               required
               minLength={8}
+              placeholder="Minimal 8 karakter"
               className="mt-2 h-10 w-full rounded-lg border border-border bg-background px-3 text-sm outline-none transition-colors focus:border-accent"
             />
           </label>
@@ -153,6 +156,7 @@ function BarisAkun({
             value={nama}
             onChange={(e) => setNama(e.target.value)}
             disabled={sedang}
+            placeholder="Nama akun"
             className="h-9 w-44 rounded-lg border border-border bg-background px-3 text-sm outline-none transition-colors focus:border-accent disabled:opacity-60"
           />
           {nama !== akun.nama && (

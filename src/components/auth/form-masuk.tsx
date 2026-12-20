@@ -25,6 +25,7 @@ export function FormMasuk({ next }: { next: string }) {
             type="email"
             required
             autoComplete="email"
+            placeholder="nama@email.com"
             className="mt-2 h-10 w-full rounded-lg border border-border bg-background px-3 text-sm outline-none transition-colors focus:border-accent"
           />
         </label>
@@ -35,6 +36,7 @@ export function FormMasuk({ next }: { next: string }) {
             type="password"
             required
             autoComplete="current-password"
+            placeholder="Masukkan kata sandi"
             className="mt-2 h-10 w-full rounded-lg border border-border bg-background px-3 text-sm outline-none transition-colors focus:border-accent"
           />
         </label>
