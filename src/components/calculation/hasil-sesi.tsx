@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { EksporLaporan } from "@/components/calculation/ekspor-laporan";
 import { LangkahMoora, TabelRanking } from "@/components/calculation/langkah-moora";
 import { cocokDenganExcel } from "@/lib/validasi-excel";
 import type { DetailHistori } from "@/services/perhitungan";
@@ -49,6 +50,8 @@ export function HasilSesi({ detail }: { detail: DetailHistori }) {
             : "Angkanya beda dari Tabel 7. Cek lagi datanya."}
         </div>
       )}
+
+      <EksporLaporan id={detail.id} />
 
       <section>
         <h2 className="mb-3 text-lg font-medium text-foreground">Urutan hasil</h2>
