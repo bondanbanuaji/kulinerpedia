@@ -217,6 +217,14 @@ export async function GET(
   for (const tabel of laporan.tabel) {
     y = tulisTabel(doc, tabel, sesi, halaman, y);
   }
+
+  if (y + 64 > batasBawah(doc)) y = halamanBaru(doc, sesi, halaman);
+  doc.font("Helvetica-Bold").fontSize(9).fillColor(TEKS);
+  doc.text("Kesimpulan", KIRI, y, { width: lebar, lineBreak: false });
+  y += 14;
+  doc.font("Helvetica").fontSize(8).fillColor(TEKS);
+  doc.text(laporan.kesimpulan, KIRI, y, { width: lebar, align: "left", lineGap: 3 });
+
   tulisFooter(doc, sesi, halaman);
 
   doc.end();

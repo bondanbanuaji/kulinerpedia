@@ -16,6 +16,7 @@ export interface Laporan {
   rumus: string[];
   ringkasan: { label: string; nilai: string }[];
   tabel: TabelLaporan[];
+  kesimpulan: string;
 }
 
 const empat = (n: number) => angka(n, 4);
@@ -101,6 +102,14 @@ export function bangunLaporan(detail: DetailHistori): Laporan {
   };
 
   const juara = langkah.peringkat[0];
+  const kedua = langkah.peringkat[1];
+  const kesimpulan = juara
+    ? `Berdasarkan hasil perhitungan metode MOORA terhadap ${detail.jumlahAlternatif} tempat kuliner pada sesi #${detail.id}, ${juara.nama} memperoleh nilai optimasi (Yi) tertinggi sebesar ${empat(juara.yi)} sehingga menempati peringkat pertama sebagai rekomendasi tempat kuliner terbaik di Purwakarta.${
+        kedua
+          ? ` Peringkat kedua ditempati oleh ${kedua.nama} dengan nilai Yi sebesar ${empat(kedua.yi)}.`
+          : ""
+      }`
+    : "Belum ada kesimpulan karena data peringkat tidak tersedia.";
 
   return {
     judul: "Laporan Hasil Perhitungan SPK Pemilihan Tempat Kuliner Purwakarta",
@@ -123,5 +132,6 @@ export function bangunLaporan(detail: DetailHistori): Laporan {
       { label: "Total bobot", nilai: String(langkah.totalBobot) },
     ],
     tabel: [matriks, bobot, normalisasi, terbobot, optimasi, peringkat],
+    kesimpulan,
   };
 }

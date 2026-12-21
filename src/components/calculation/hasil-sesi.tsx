@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { EksporLaporan } from "@/components/calculation/ekspor-laporan";
 import { LangkahMoora, TabelRanking } from "@/components/calculation/langkah-moora";
+import { bangunLaporan } from "@/lib/laporan";
 import { cocokDenganExcel } from "@/lib/validasi-excel";
 import type { DetailHistori } from "@/services/perhitungan";
 import { angka, tanggalWib } from "@/utils/format";
@@ -10,6 +11,7 @@ import { angka, tanggalWib } from "@/utils/format";
 export function HasilSesi({ detail }: { detail: DetailHistori }) {
   const juara = detail.tersimpan.find((t) => t.ranking === 1);
   const validasi = cocokDenganExcel(detail.tersimpan);
+  const { kesimpulan } = bangunLaporan(detail);
 
   return (
     <div className="space-y-6">
@@ -63,6 +65,11 @@ export function HasilSesi({ detail }: { detail: DetailHistori }) {
       <section>
         <h2 className="mb-3 text-lg font-medium text-foreground">Langkah hitungnya</h2>
         <LangkahMoora hasil={detail.langkah} />
+      </section>
+
+      <section className="rounded-xl border border-border bg-surface p-5">
+        <h2 className="text-base font-medium text-foreground">Kesimpulan</h2>
+        <p className="mt-2 text-sm leading-6 text-muted">{kesimpulan}</p>
       </section>
     </div>
   );
