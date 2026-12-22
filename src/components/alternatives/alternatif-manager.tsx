@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useActionState, useState, useTransition, type FormEvent } from "react";
+import { useActionState, useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 
 import { KONVERSI_C3, SKALA_PENILAIAN } from "@/lib/constants";
 
@@ -336,6 +336,93 @@ export function AlternatifManager({
   );
 }
 
+function UnggahFoto({ fotoLama }: { fotoLama: string | null }) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [pratinjau, setPratinjau] = useState<string | null>(fotoLama);
+  const [nama, setNama] = useState("");
+  const [seret, setSeret] = useState(false);
+  const [galat, setGalat] = useState("");
+
+  useEffect(() => {
+    return () => {
+      if (pratinjau?.startsWith("blob:")) URL.revokeObjectURL(pratinjau);
+    };
+  }, [pratinjau]);
+
+  function pilih(berkas?: File) {
+    if (!berkas) return;
+    const tipeDiterima = ["image/jpeg", "image/png", "image/webp"];
+    if (!tipeDiterima.includes(berkas.type)) {
+      setGalat("Format harus JPG, PNG, atau WEBP.");
+      return;
+    }
+    if (berkas.size > 5 * 1024 * 1024) {
+      setGalat("Ukuran foto maksimal 5 MB.");
+      return;
+    }
+    setGalat("");
+    setNama(berkas.name);
+    setPratinjau(URL.createObjectURL(berkas));
+    if (inputRef.current && !inputRef.current.files?.length) {
+      const penampung = new DataTransfer();
+      penampung.items.add(berkas);
+      inputRef.current.files = penampung.files;
+    }
+  }
+
+  return (
+    <div>
+      <p className="mb-2 text-sm font-medium text-foreground">Foto toko</p>
+      <button
+        type="button"
+        onClick={() => inputRef.current?.click()}
+        onDragOver={(e) => {
+          e.preventDefault();
+          setSeret(true);
+        }}
+        onDragLeave={() => setSeret(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setSeret(false);
+          pilih(e.dataTransfer.files?.[0]);
+        }}
+        className={`flex w-full items-center gap-4 rounded-xl border border-dashed p-4 text-left transition-colors ${
+          seret ? "border-accent bg-raised" : "border-border bg-surface hover:border-accent"
+        }`}
+      >
+        <span
+          className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-raised text-muted"
+          style={pratinjau ? { backgroundImage: `url("${pratinjau}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}
+        >
+          {!pratinjau && (
+            <svg viewBox="0 0 24 24" width={22} height={22} fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
+              <path d="M12 16V4m0 0L8 8m4-4 4 4" />
+              <path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
+            </svg>
+          )}
+        </span>
+        <span className="min-w-0">
+          <span className="block truncate text-sm font-medium text-foreground">
+            {nama || (fotoLama ? "Foto saat ini — klik untuk mengganti" : "Tarik foto ke sini atau klik untuk memilih")}
+          </span>
+          <span className="mt-1 block text-xs text-muted">
+            JPG, PNG, WEBP · maksimal 5 MB
+          </span>
+        </span>
+      </button>
+      <input
+        ref={inputRef}
+        name="foto"
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        className="hidden"
+        onChange={(e) => pilih(e.target.files?.[0])}
+      />
+      {galat && <p className="mt-1 text-xs text-negative">{galat}</p>}
+    </div>
+  );
+}
+
 function FormAlternatif({
   mode,
   kriteria,
@@ -453,16 +540,7 @@ function FormAlternatif({
         </label>
       </div>
 
-      <label className="block">
-        <span className="mb-1 block text-sm font-medium text-foreground">Foto toko</span>
-        <input
-          name="foto"
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          className="w-full text-sm text-muted file:mr-3 file:rounded-lg file:border-0 file:bg-raised file:px-3 file:py-2 file:text-foreground"
-        />
-        <span className="mt-1 block text-xs text-muted">Maksimal 5 MB. Kosongkan untuk mempertahankan foto lama.</span>
-      </label>
+      <UnggahFoto fotoLama={awal?.fotoUrl ?? null} />
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
         {kriteria.map((k, i) => {
