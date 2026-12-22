@@ -9,6 +9,7 @@ const HALAMAN_PUBLIK = [
   "/register",
   "/robots.txt",
   "/sitemap.xml",
+  "/googlef8565bbbbc3a3420.html",
 ];
 
 function publik(pathname: string) {
