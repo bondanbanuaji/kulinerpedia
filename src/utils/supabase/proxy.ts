@@ -3,7 +3,13 @@ import { type NextRequest, NextResponse } from "next/server";
 
 import { getSupabaseConfig } from "./config";
 
-const HALAMAN_PUBLIK = ["/", "/login", "/register"];
+const HALAMAN_PUBLIK = [
+  "/",
+  "/login",
+  "/register",
+  "/robots.txt",
+  "/sitemap.xml",
+];
 
 function publik(pathname: string) {
   return (

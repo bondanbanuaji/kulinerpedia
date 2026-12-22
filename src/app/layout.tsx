@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { GITHUB_URL, siteUrl } from "@/lib/site";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -15,18 +16,78 @@ const plexMono = IBM_Plex_Mono({
   display: "swap",
 });
 
+const deskripsi =
+  "kulinerpedia membantu wisatawan dan warga Purwakarta membandingkan tempat kuliner secara objektif dengan metode MOORA dan lima kriteria penilaian.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl()),
   title: {
-    default: "kulinerpedia — Temukan Kuliner Terbaik di Purwakarta",
+    default: "kulinerpedia — Rekomendasi Tempat Kuliner Terbaik di Purwakarta",
     template: "%s | kulinerpedia",
   },
-  description:
-    "Bandingkan tempat kuliner di Purwakarta pakai lima kriteria dan metode MOORA.",
+  description: deskripsi,
+  applicationName: "kulinerpedia",
+  keywords: [
+    "kuliner Purwakarta",
+    "tempat makan Purwakarta",
+    "SPK kuliner",
+    "MOORA",
+    "sistem pendukung keputusan",
+    "rekomendasi kuliner",
+    "perankingan tempat kuliner",
+  ],
+  authors: [{ name: "Kelompok 2 Teknik Informatika" }],
+  creator: "kulinerpedia",
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    locale: "id_ID",
+    url: "/",
+    siteName: "kulinerpedia",
+    title: "kulinerpedia — Rekomendasi Tempat Kuliner Terbaik di Purwakarta",
+    description: deskripsi,
+    images: [
+      {
+        url: "/logo.png",
+        width: 4750,
+        height: 4750,
+        alt: "Logo kulinerpedia",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary",
+    title: "kulinerpedia — Rekomendasi Tempat Kuliner Terbaik di Purwakarta",
+    description: deskripsi,
+    images: ["/logo.png"],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large" },
+  },
+  category: "technology",
   icons: {
     icon: "/favicon.ico",
     apple: "/logo.png",
   },
 };
+
+const structuredData = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "kulinerpedia",
+  alternateName: "Sistem Pendukung Keputusan Pemilihan Tempat Kuliner Purwakarta",
+  url: siteUrl(),
+  description: deskripsi,
+  inLanguage: "id",
+  potentialAction: {
+    "@type": "SearchAction",
+    target: `${siteUrl()}/perhitungan`,
+    "query-input": "required name=search_term_string",
+  },
+  sameAs: [GITHUB_URL],
+});
 
 const temaAwal = `try{if(localStorage.getItem('kulinerpedia-tema')==='gelap')document.documentElement.classList.add('dark')}catch(e){}`;
 
@@ -35,6 +96,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="id" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: temaAwal }} />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: structuredData }}
+        />
       </head>
       <body className={`${jakarta.variable} ${plexMono.variable} min-h-full antialiased`}>
         {children}
