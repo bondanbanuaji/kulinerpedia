@@ -61,10 +61,18 @@ export async function simpanAlternatif(_prev: StatusAksi, formData: FormData): P
     return { ok: false, message: "ID alternatif tidak valid." };
   }
 
+  let foto: string | null;
   try {
-    const foto = await unggahFoto(data.nama, formData.get("foto"));
-    if (foto) data.fotoUrl = foto;
+    foto = await unggahFoto(data.nama, formData.get("foto"));
+  } catch (error) {
+    return {
+      ok: false,
+      message: error instanceof Error ? error.message : "Gagal mengunggah foto toko.",
+    };
+  }
+  if (foto) data.fotoUrl = foto;
 
+  try {
     if (await alternatifService.namaSudahDipakai(data.nama, id ?? undefined)) {
       return {
         ok: false,
