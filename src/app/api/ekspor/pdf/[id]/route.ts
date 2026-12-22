@@ -101,7 +101,7 @@ function tulisTabel(
 
   tabel.baris.forEach((isi, indeks) => {
     if (y + tinggiBaris > batasBawah(doc) - 8) y = halamanBaru(doc, sesi, halaman);
-    if (tabel.nomor === 6 && indeks === 0) {
+    if (tabel.nomor === 9 && tabel.judul.startsWith("Peringkat") && indeks === 0) {
       doc.rect(KIRI, y, lebar, tinggiBaris).fill("#F6E7E0");
     }
     doc.fillColor(TEKS).font("Helvetica").fontSize(7);

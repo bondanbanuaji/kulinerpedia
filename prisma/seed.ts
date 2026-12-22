@@ -35,6 +35,14 @@ async function main() {
       c3: alternatif.c3,
       c4: alternatif.c4,
       c5: alternatif.c5,
+      hargaRibu: alternatif.hargaRibu,
+      jumlahMenu: alternatif.jumlahMenu,
+      jarakKm: alternatif.jarakKm,
+      aspekBersih: alternatif.aspekBersih,
+      jumlahFasilitas: alternatif.jumlahFasilitas,
+      aspekBersihDetail: alternatif.aspekBersihDetail,
+      fasilitasDetail: alternatif.fasilitasDetail,
+      fotoUrl: alternatif.fotoUrl,
     };
 
     const existing = await prisma.alternatif.findFirst({

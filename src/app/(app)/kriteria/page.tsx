@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui/page-header";
-import { KRITERIA, TOTAL_BOBOT } from "@/lib/constants";
+import { KRITERIA, SKALA_PENILAIAN, TOTAL_BOBOT } from "@/lib/constants";
 
 export const instant = false;
 
@@ -18,6 +18,7 @@ export default function KriteriaPage() {
         description="Lima kriteria dengan bobot yang sudah ditetapkan. Total bobotnya 18."
       />
 
+      <h2 className="mb-3 text-base font-medium">Tabel 2 — Kriteria dan Bobot</h2>
       <div className="overflow-hidden rounded-xl border border-border bg-surface">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] text-left text-sm">
@@ -73,6 +74,40 @@ export default function KriteriaPage() {
           </table>
         </div>
       </div>
+
+      <section className="mt-8">
+        <h2 className="mb-3 text-base font-medium">Tabel 3 — Skala Penilaian</h2>
+        <div className="overflow-x-auto rounded-xl border border-border bg-surface">
+          <table className="w-full min-w-[760px] text-left text-sm">
+            <thead className="border-b border-border bg-raised text-xs text-muted">
+              <tr>
+                <th className="px-4 py-3 font-medium">Kode</th>
+                <th className="px-4 py-3 font-medium">Kriteria</th>
+                <th className="px-4 py-3 font-medium">Jenis</th>
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <th key={n} className="px-4 py-3 text-center font-medium">Skala {n}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {SKALA_PENILAIAN.map((skala) => (
+                <tr key={skala.kode}>
+                  <td className="px-4 py-3 font-mono text-xs text-muted">{skala.kode}</td>
+                  <td className="px-4 py-3 font-medium">{skala.nama}</td>
+                  <td className="px-4 py-3 text-muted">
+                    {skala.jenis === "COST" ? "cost" : "benefit"}
+                  </td>
+                  {skala.level.map((level) => (
+                    <td key={level.nilai} className="px-4 py-3 text-center text-xs">
+                      {level.label}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
 
       <section className="mt-8 grid gap-4 sm:grid-cols-2">
         {KRITERIA.map((kriteria) => (

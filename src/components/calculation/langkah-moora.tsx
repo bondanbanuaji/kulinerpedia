@@ -138,7 +138,7 @@ export function TabelRanking({
     <table className="w-full min-w-[420px] text-sm">
       <thead className="bg-raised">
         <tr>
-          <th className={th}>eeringkat</th>
+          <th className={th}>Peringkat</th>
           <th className={`${th} text-left`}>Tempat Kuliner</th>
           <th className={th}>Nilai Yi</th>
         </tr>
@@ -173,13 +173,13 @@ export function LangkahMoora({ hasil }: { hasil: HasilMoora }) {
   const adaCost = hasil.kriteria.some((k) => k.jenis === "COST");
   return (
     <div className="space-y-4">
-      <Kartu no={1} judul="Matriks keputusan (X)" keterangan="Nilai asli tiap alternatif pada skala 1–5.">
+      <Kartu no={1} judul="Tabel 6 — Matriks keputusan (X)" keterangan="Nilai asli tiap alternatif pada skala 1–5.">
         <TabelMatriks hasil={hasil} ambil={(b) => b.nilai} desimal={0} />
       </Kartu>
 
       <Kartu
         no={2}
-        judul="Normalisasi vektor (x*)"
+        judul="Tabel 7 — Normalisasi vektor (x*)"
         keterangan={
           <>
             x*<sub>ij</sub> = x<sub>ij</sub> / √(Σ x<sub>ij</sub>²)
@@ -189,7 +189,7 @@ export function LangkahMoora({ hasil }: { hasil: HasilMoora }) {
         <table className="mb-3 w-full min-w-[560px] text-sm">
           <tbody>
             <tr className="bg-raised">
-              <td className={`${tdNama} text-muted`}>eembagi √(Σx²)</td>
+              <td className={`${tdNama} text-muted`}>Pembagi √(Σx²)</td>
               {hasil.pembagi.map((p, j) => (
                 <td key={j} className={`${td} font-medium`}>
                   {hasil.kriteria[j].kode}: {angka(p)}
@@ -215,7 +215,7 @@ export function LangkahMoora({ hasil }: { hasil: HasilMoora }) {
 
       <Kartu
         no={4}
-        judul="Matriks terbobot"
+        judul="Tabel 8 — Matriks terbobot"
         keterangan={
           <>
             x*<sub>ij</sub> × w<sub>j</sub>
@@ -227,7 +227,7 @@ export function LangkahMoora({ hasil }: { hasil: HasilMoora }) {
 
       <Kartu
         no={5}
-        judul="Nilai optimasi Yi dan peringkat"
+        judul="Tabel 9 — Nilai optimasi Yi dan peringkat"
         keterangan={adaCost ? "Yi = Σ benefit terbobot − Σ cost terbobot" : "Yi = Σ benefit terbobot"}
       >
         <table className="w-full min-w-[480px] text-sm">
@@ -237,7 +237,7 @@ export function LangkahMoora({ hasil }: { hasil: HasilMoora }) {
               <th className={th}>Σ Benefit</th>
               <th className={th}>Σ Cost</th>
               <th className={th}>Yi</th>
-              <th className={th}>eeringkat</th>
+              <th className={th}>Peringkat</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">

@@ -89,11 +89,11 @@ export async function GET(
   const workbook = new ExcelJS.Workbook();
   workbook.creator = "kulinerpedia";
   const ws = workbook.addWorksheet("Laporan MOORA");
-  ws.columns = Array.from({ length: 10 }, (_, i) => ({
+  ws.columns = Array.from({ length: 11 }, (_, i) => ({
     width: i === 0 ? 12 : i === 1 ? 30 : i === 2 ? 18 : 15,
   }));
 
-  ws.mergeCells(1, 1, 1, 10);
+  ws.mergeCells(1, 1, 1, 11);
   const judul = ws.getCell(1, 1);
   judul.value = laporan.judul;
   judul.font = { name: "Arial", bold: true, size: 14, color: { argb: TEKS } };
@@ -102,27 +102,27 @@ export async function GET(
 
   let baris = 2;
   for (const meta of laporan.metadata) {
-    ws.mergeCells(baris, 1, baris, 10);
+    ws.mergeCells(baris, 1, baris, 11);
     const sel = ws.getCell(baris, 1);
     sel.value = meta;
     sel.font = { name: "Arial", size: 9, color: { argb: "FF7B7266" } };
     baris++;
   }
 
-  ws.mergeCells(baris, 1, baris, 10);
+  ws.mergeCells(baris, 1, baris, 11);
   const ringkasan = ws.getCell(baris, 1);
   ringkasan.value = laporan.ringkasan.map((r) => `${r.label}: ${r.nilai}`).join("  |  ");
   ringkasan.font = { name: "Arial", bold: true, size: 9, color: { argb: "FFA6442A" } };
   baris += 2;
 
-  ws.mergeCells(baris, 1, baris, 10);
+  ws.mergeCells(baris, 1, baris, 11);
   const judulRumus = ws.getCell(baris, 1);
   judulRumus.value = "Rumus perhitungan";
   judulRumus.font = { name: "Arial", bold: true, size: 11, color: { argb: TEKS } };
   ws.getRow(baris).height = 18;
   baris++;
   for (const rumus of laporan.rumus) {
-    ws.mergeCells(baris, 1, baris, 10);
+    ws.mergeCells(baris, 1, baris, 11);
     const sel = ws.getCell(baris, 1);
     sel.value = rumus;
     sel.font = { name: "Arial", size: 9, color: { argb: "FF5E554A" } };

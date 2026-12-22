@@ -5,6 +5,29 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
 import { validasiAlternatif, type ErrorAlternatif } from "@/lib/validasi-alternatif";
 import * as alternatifService from "@/services/alternatif";
+import { createClient } from "@/utils/supabase/server";
+
+const BATAS_FOTO = 5 * 1024 * 1024;
+
+async function unggahFoto(nama: string, berkas: FormDataEntryValue | null): Promise<string | null> {
+  if (!(berkas instanceof File) || berkas.size === 0) return null;
+  if (berkas.size > BATAS_FOTO) throw new Error("Foto maksimal 5 MB.");
+  if (!berkas.type.startsWith("image/")) throw new Error("File harus berupa gambar.");
+
+  const supabase = await createClient();
+  const ekstensi = berkas.type.split("/")[1]?.replace("jpeg", "jpg") ?? "jpg";
+  const slug = nama.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "toko";
+  const jalur = `${slug}/${Date.now()}.${ekstensi}`;
+
+  const { error } = await supabase.storage.from("alternatif-foto").upload(jalur, berkas, {
+    contentType: berkas.type,
+    upsert: true,
+  });
+  if (error) throw new Error("Gagal mengunggah foto toko.");
+
+  const { data } = supabase.storage.from("alternatif-foto").getPublicUrl(jalur);
+  return data.publicUrl;
+}
 
 export type StatusAksi = {
   ok: boolean;
@@ -39,6 +62,9 @@ export async function simpanAlternatif(_prev: StatusAksi, formData: FormData): P
   }
 
   try {
+    const foto = await unggahFoto(data.nama, formData.get("foto"));
+    if (foto) data.fotoUrl = foto;
+
     if (await alternatifService.namaSudahDipakai(data.nama, id ?? undefined)) {
       return {
         ok: false,

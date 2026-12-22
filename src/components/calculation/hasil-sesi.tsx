@@ -3,6 +3,7 @@ import Link from "next/link";
 import { EksporLaporan } from "@/components/calculation/ekspor-laporan";
 import { LangkahMoora, TabelRanking } from "@/components/calculation/langkah-moora";
 import { bangunLaporan } from "@/lib/laporan";
+import { VALIDASI_MOORA } from "@/lib/constants";
 import { cocokDenganExcel } from "@/lib/validasi-excel";
 import type { DetailHistori } from "@/services/perhitungan";
 import { angka, tanggalWib } from "@/utils/format";
@@ -52,6 +53,32 @@ export function HasilSesi({ detail }: { detail: DetailHistori }) {
             : "Angkanya beda dari Tabel 7. Cek lagi datanya."}
         </div>
       )}
+
+      <section>
+        <h2 className="mb-3 text-base font-medium">Validasi hasil</h2>
+        <div className="overflow-x-auto rounded-xl border border-border bg-surface">
+          <table className="w-full min-w-[420px] text-left text-sm">
+            <thead className="border-b border-border text-xs text-muted">
+              <tr>
+                <th className="px-4 py-3 font-normal">Peringkat</th>
+                <th className="px-4 py-3 font-normal">Alternatif</th>
+                <th className="px-4 py-3 text-right font-normal">Yi jurnal</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {VALIDASI_MOORA.map((baris) => (
+                <tr key={baris.kode}>
+                  <td className="px-4 py-3 font-mono tabular-nums">{baris.ranking}</td>
+                  <td className="px-4 py-3">{baris.nama}</td>
+                  <td className="px-4 py-3 text-right font-mono tabular-nums">
+                    {angka(baris.yi)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
 
       <EksporLaporan id={detail.id} />
 

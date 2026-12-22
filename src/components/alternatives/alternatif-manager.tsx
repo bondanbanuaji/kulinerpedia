@@ -1,6 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import { useActionState, useState, useTransition, type FormEvent } from "react";
+
+import { KONVERSI_C3, SKALA_PENILAIAN } from "@/lib/constants";
 
 import {
   hapusAlternatif,
@@ -22,6 +25,14 @@ export interface AlternatifItem {
   c3: number;
   c4: number;
   c5: number;
+  hargaRibu: number;
+  jumlahMenu: number;
+  jarakKm: number;
+  aspekBersih: number;
+  jumlahFasilitas: number;
+  aspekBersihDetail: string;
+  fasilitasDetail: string;
+  fotoUrl: string | null;
 }
 
 export interface KriteriaItem {
@@ -100,8 +111,14 @@ export function AlternatifManager({
         <table className="w-full min-w-[640px] text-sm">
           <thead className="border-b border-border text-left text-xs text-muted">
             <tr>
-              <th className="px-5 py-3 font-normal">Kode</th>
-              <th className="px-5 py-3 font-normal">Nama tempat kuliner</th>
+              <th className="px-4 py-3 font-normal">Kode</th>
+              <th className="px-4 py-3 font-normal">Foto</th>
+              <th className="px-4 py-3 font-normal">Nama tempat kuliner</th>
+              <th className="px-3 py-3 text-right font-normal">Harga</th>
+              <th className="px-3 py-3 text-right font-normal">Menu</th>
+              <th className="px-3 py-3 text-right font-normal">Jarak</th>
+              <th className="px-3 py-3 text-right font-normal">Bersih</th>
+              <th className="px-3 py-3 text-right font-normal">Fasilitas</th>
               {kriteria.map((k) => (
                 <th key={k.kode} className="px-3 py-3 text-center font-normal" title={k.nama}>
                   {k.kode}
@@ -110,14 +127,14 @@ export function AlternatifManager({
                   </span>
                 </th>
               ))}
-              {bisaKelola && <th className="px-5 py-3 text-right font-normal">Aksi</th>}
+              {bisaKelola && <th className="px-4 py-3 text-right font-normal">Aksi</th>}
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
             {alternatif.length === 0 && (
               <tr>
                 <td
-                  colSpan={bisaKelola ? kriteria.length + 3 : kriteria.length + 2}
+                  colSpan={kriteria.length + (bisaKelola ? 9 : 8)}
                   className="px-5 py-10 text-center text-muted"
                 >
                   Belum ada tempat kuliner
@@ -132,8 +149,33 @@ export function AlternatifManager({
                   bisaKelola ? "cursor-pointer" : ""
                 } ${mode?.jenis === "edit" && mode.data.id === a.id ? "bg-raised" : ""}`}
               >
-                <td className="px-5 py-3 font-mono text-xs text-muted">A{i + 1}</td>
-                <td className="px-5 py-3">{a.nama}</td>
+                <td className="px-4 py-3 font-mono text-xs text-muted">A{i + 1}</td>
+                <td className="px-4 py-3">
+                  {a.fotoUrl ? (
+                    <Image
+                      src={a.fotoUrl}
+                      alt=""
+                      width={40}
+                      height={40}
+                      className="size-10 rounded-lg object-cover"
+                    />
+                  ) : (
+                    <span className="flex size-10 items-center justify-center rounded-lg bg-raised text-xs text-muted">
+                      —
+                    </span>
+                  )}
+                </td>
+                <td className="px-4 py-3">
+                  {a.nama}
+                  <span className="mt-1 block max-w-[280px] truncate text-xs text-muted">
+                    {a.aspekBersihDetail}
+                  </span>
+                </td>
+                <td className="px-3 py-3 text-right font-mono text-xs tabular-nums">{a.hargaRibu}</td>
+                <td className="px-3 py-3 text-right font-mono text-xs tabular-nums">{a.jumlahMenu}</td>
+                <td className="px-3 py-3 text-right font-mono text-xs tabular-nums">{a.jarakKm}</td>
+                <td className="px-3 py-3 text-right font-mono text-xs tabular-nums">{a.aspekBersih}</td>
+                <td className="px-3 py-3 text-right font-mono text-xs tabular-nums">{a.jumlahFasilitas}</td>
                 {FIELD_NILAI.map((f) => (
                   <td key={f} className="px-3 py-3 text-center font-mono tabular-nums">
                     {a[f]}
@@ -171,6 +213,111 @@ export function AlternatifManager({
           </tbody>
         </table>
       </div>
+
+      <section className="space-y-6 pt-4">
+        <div>
+          <h2 className="text-base font-medium">Tabel 4 — Rentang konversi skala</h2>
+          <p className="mt-1 text-sm text-muted">
+            Skor lokasi sumber dikonversi menjadi skor jarak dengan rumus 6 − skor.
+          </p>
+          <div className="mt-3 overflow-x-auto rounded-xl border border-border bg-surface">
+            <table className="w-full min-w-[600px] text-left text-sm">
+              <thead className="border-b border-border text-xs text-muted">
+                <tr>
+                  <th className="px-4 py-3 font-normal">Kode</th>
+                  <th className="px-4 py-3 font-normal">Alternatif</th>
+                  <th className="px-4 py-3 text-right font-normal">Skor lokasi</th>
+                  <th className="px-4 py-3 text-right font-normal">6 − skor</th>
+                  <th className="px-4 py-3 text-right font-normal">Nilai C3</th>
+                  <th className="px-4 py-3 font-normal">Cek</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {KONVERSI_C3.map((baris) => (
+                  <tr key={baris.kode}>
+                    <td className="px-4 py-3 font-mono text-xs text-muted">{baris.kode}</td>
+                    <td className="px-4 py-3">{baris.nama}</td>
+                    <td className="px-4 py-3 text-right font-mono tabular-nums">{baris.skorLokasi}</td>
+                    <td className="px-4 py-3 text-right font-mono tabular-nums">{baris.skorJarak}</td>
+                    <td className="px-4 py-3 text-right font-mono tabular-nums">{baris.nilaiC3}</td>
+                    <td className="px-4 py-3 text-muted">{baris.cek}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <h2 className="text-base font-medium">Tabel 3 — Skala penilaian</h2>
+          <div className="mt-3 overflow-x-auto rounded-xl border border-border bg-surface">
+            <table className="w-full min-w-[760px] text-left text-sm">
+              <thead className="border-b border-border text-xs text-muted">
+                <tr>
+                  <th className="px-4 py-3 font-normal">Kode</th>
+                  <th className="px-4 py-3 font-normal">Kriteria</th>
+                  <th className="px-4 py-3 font-normal">Jenis</th>
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <th key={n} className="px-4 py-3 text-center font-normal">Skala {n}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {SKALA_PENILAIAN.map((s) => (
+                  <tr key={s.kode}>
+                    <td className="px-4 py-3 font-mono text-xs text-muted">{s.kode}</td>
+                    <td className="px-4 py-3">{s.nama}</td>
+                    <td className="px-4 py-3 text-muted">{s.jenis === "COST" ? "cost" : "benefit"}</td>
+                    {s.level.map((l) => (
+                      <td key={l.nilai} className="px-4 py-3 text-center text-xs">{l.label}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <h2 className="text-base font-medium">Tabel 5 — Data alternatif terkonversi</h2>
+          <div className="mt-3 overflow-x-auto rounded-xl border border-border bg-surface">
+            <table className="w-full min-w-[980px] text-left text-sm">
+              <thead className="border-b border-border text-xs text-muted">
+                <tr>
+                  <th className="px-4 py-3 font-normal">Alternatif</th>
+                  <th className="px-4 py-3 text-right font-normal">Harga (Rp ribu)</th>
+                  <th className="px-4 py-3 text-right font-normal">Jumlah menu</th>
+                  <th className="px-4 py-3 text-right font-normal">Jarak (km)</th>
+                  <th className="px-4 py-3 text-right font-normal">Aspek bersih</th>
+                  <th className="px-4 py-3 text-right font-normal">Jumlah fasilitas</th>
+                  {["c1", "c2", "c3", "c4", "c5"].map((k) => (
+                    <th key={k} className="px-4 py-3 text-center font-normal">{k.toUpperCase()}</th>
+                  ))}
+                  <th className="px-4 py-3 font-normal">Aspek bersih</th>
+                  <th className="px-4 py-3 font-normal">Fasilitas</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {alternatif.map((a) => (
+                  <tr key={a.id}>
+                    <td className="px-4 py-3">{a.nama}</td>
+                    <td className="px-4 py-3 text-right font-mono tabular-nums">{a.hargaRibu}</td>
+                    <td className="px-4 py-3 text-right font-mono tabular-nums">{a.jumlahMenu}</td>
+                    <td className="px-4 py-3 text-right font-mono tabular-nums">{a.jarakKm}</td>
+                    <td className="px-4 py-3 text-right font-mono tabular-nums">{a.aspekBersih}</td>
+                    <td className="px-4 py-3 text-right font-mono tabular-nums">{a.jumlahFasilitas}</td>
+                    {FIELD_NILAI.map((f) => (
+                      <td key={f} className="px-4 py-3 text-center font-mono tabular-nums">{a[f]}</td>
+                    ))}
+                    <td className="px-4 py-3 text-xs text-muted">{a.aspekBersihDetail}</td>
+                    <td className="px-4 py-3 text-xs text-muted">{a.fasilitasDetail}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
 
       {bisaKelola && akanDihapus && (
         <DialogHapus
@@ -238,6 +385,7 @@ function FormAlternatif({
       </div>
 
       {awal && <input type="hidden" name="id" value={awal.id} />}
+      {awal?.fotoUrl && <input type="hidden" name="fotoUrl" value={awal.fotoUrl} />}
 
       <div>
         <label htmlFor="nama" className="mb-1 block text-sm font-medium text-foreground">
@@ -254,6 +402,67 @@ function FormAlternatif({
         />
         {errors.nama && <p className="mt-1 text-xs text-negative">{errors.nama}</p>}
       </div>
+
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+        {(
+          [
+            ["hargaRibu", "Harga (Rp ribu)"],
+            ["jumlahMenu", "Jumlah menu"],
+            ["jarakKm", "Jarak (km)"],
+            ["aspekBersih", "Aspek bersih"],
+            ["jumlahFasilitas", "Jumlah fasilitas"],
+          ] as const
+        ).map(([field, label]) => (
+          <div key={field}>
+            <label htmlFor={field} className="mb-1 block text-sm font-medium text-foreground">
+              {label}
+            </label>
+            <input
+              id={field}
+              name={field}
+              type="number"
+              min="0"
+              step={field === "jarakKm" ? "0.1" : "1"}
+              defaultValue={awal ? String(awal[field]) : ""}
+              required
+              className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:border-accent focus:outline-none"
+            />
+            {errors[field] && <p className="mt-1 text-xs text-negative">{errors[field]}</p>}
+          </div>
+        ))}
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="block">
+          <span className="mb-1 block text-sm font-medium text-foreground">Aspek bersih</span>
+          <textarea
+            name="aspekBersihDetail"
+            rows={2}
+            defaultValue={awal?.aspekBersihDetail ?? ""}
+            className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:border-accent focus:outline-none"
+          />
+        </label>
+        <label className="block">
+          <span className="mb-1 block text-sm font-medium text-foreground">Fasilitas</span>
+          <textarea
+            name="fasilitasDetail"
+            rows={2}
+            defaultValue={awal?.fasilitasDetail ?? ""}
+            className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:border-accent focus:outline-none"
+          />
+        </label>
+      </div>
+
+      <label className="block">
+        <span className="mb-1 block text-sm font-medium text-foreground">Foto toko</span>
+        <input
+          name="foto"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          className="w-full text-sm text-muted file:mr-3 file:rounded-lg file:border-0 file:bg-raised file:px-3 file:py-2 file:text-foreground"
+        />
+        <span className="mt-1 block text-xs text-muted">Maksimal 5 MB. Kosongkan untuk mempertahankan foto lama.</span>
+      </label>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
         {kriteria.map((k, i) => {

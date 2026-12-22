@@ -1,7 +1,9 @@
 import type {
   AlternatifSeed,
   HasilValidasi,
+  KonversiC3,
   KriteriaInfo,
+  SkalaKriteria,
 } from "../types";
 
 /**
@@ -65,12 +67,110 @@ export const KRITERIA: readonly KriteriaInfo[] = [
 ];
 
 export const ALTERNATIF: readonly AlternatifSeed[] = [
-  { kode: "A1", nama: "Restoran Bi Imas", c1: 4, c2: 4, c3: 1, c4: 5, c5: 4 },
-  { kode: "A2", nama: "RM Munjul", c1: 5, c2: 3, c3: 2, c4: 4, c5: 5 },
-  { kode: "A3", nama: "Kedai Kita", c1: 3, c2: 5, c3: 3, c4: 5, c5: 5 },
-  { kode: "A4", nama: "RM Soto Sadang", c1: 4, c2: 3, c3: 4, c4: 3, c5: 3 },
-  { kode: "A5", nama: "Maranggi Cibungur", c1: 4, c2: 3, c3: 2, c4: 3, c5: 3 },
+  {
+    kode: "A1",
+    nama: "Restoran Bi Imas",
+    c1: 4, c2: 4, c3: 1, c4: 5, c5: 4,
+    hargaRibu: 80, jumlahMenu: 30, jarakKm: 0.6, aspekBersih: 5, jumlahFasilitas: 8,
+    aspekBersihDetail: "Lantai, meja, alat makan, toilet, tempat sampah",
+    fasilitasDetail: "Parkir, toilet, mushola, wastafel, tempat duduk cukup, Wi-Fi, stopkontak, bayar nontunai",
+    fotoUrl: null,
+  },
+  {
+    kode: "A2",
+    nama: "RM Munjul",
+    c1: 5, c2: 3, c3: 2, c4: 4, c5: 5,
+    hargaRibu: 95, jumlahMenu: 18, jarakKm: 2.4, aspekBersih: 4, jumlahFasilitas: 9,
+    aspekBersihDetail: "Lantai, meja, alat makan, toilet",
+    fasilitasDetail: "Parkir, toilet, mushola, wastafel, tempat duduk cukup, stopkontak, bayar nontunai, area anak, ruang indoor",
+    fotoUrl: null,
+  },
+  {
+    kode: "A3",
+    nama: "Kedai Kita",
+    c1: 3, c2: 5, c3: 3, c4: 5, c5: 5,
+    hargaRibu: 45, jumlahMenu: 45, jarakKm: 3.2, aspekBersih: 5, jumlahFasilitas: 10,
+    aspekBersihDetail: "Lantai, meja, alat makan, toilet, tempat sampah",
+    fasilitasDetail: "Parkir, toilet, mushola, wastafel, tempat duduk cukup, Wi-Fi, stopkontak, bayar nontunai, area anak, ruang indoor",
+    fotoUrl: null,
+  },
+  {
+    kode: "A4",
+    nama: "RM Soto Sadang",
+    c1: 4, c2: 3, c3: 4, c4: 3, c5: 3,
+    hargaRibu: 60, jumlahMenu: 15, jarakKm: 8.5, aspekBersih: 3, jumlahFasilitas: 5,
+    aspekBersihDetail: "Lantai, meja, alat makan",
+    fasilitasDetail: "Parkir, toilet, mushola, wastafel, tempat duduk cukup",
+    fotoUrl: null,
+  },
+  {
+    kode: "A5",
+    nama: "Maranggi Cibungur",
+    c1: 4, c2: 3, c3: 2, c4: 3, c5: 3,
+    hargaRibu: 65, jumlahMenu: 20, jarakKm: 2.8, aspekBersih: 3, jumlahFasilitas: 6,
+    aspekBersihDetail: "Lantai, meja, alat makan",
+    fasilitasDetail: "Parkir, toilet, mushola, wastafel, tempat duduk cukup, bayar nontunai",
+    fotoUrl: null,
+  },
 ];
+
+/** Tabel 3 — skala penilaian lima level untuk tiap kriteria. */
+export const SKALA_PENILAIAN: readonly SkalaKriteria[] = [
+  {
+    kode: "C1", nama: "Harga rata-rata/orang", jenis: "COST",
+    level: [
+      { nilai: 1, label: "< Rp20 rb" },
+      { nilai: 2, label: "Rp20–<35 rb" },
+      { nilai: 3, label: "Rp35–<55 rb" },
+      { nilai: 4, label: "Rp55–<85 rb" },
+      { nilai: 5, label: "≥ Rp85 rb" },
+    ],
+  },
+  {
+    kode: "C2", nama: "Jumlah menu", jenis: "BENEFIT",
+    level: [
+      { nilai: 1, label: "1–5" },
+      { nilai: 2, label: "6–12" },
+      { nilai: 3, label: "13–22" },
+      { nilai: 4, label: "23–35" },
+      { nilai: 5, label: "> 35" },
+    ],
+  },
+  {
+    kode: "C3", nama: "Jarak dari Stasiun Purwakarta", jenis: "COST",
+    level: [
+      { nilai: 1, label: "≤ 1 km" },
+      { nilai: 2, label: ">1–3 km" },
+      { nilai: 3, label: ">3–6 km" },
+      { nilai: 4, label: ">6–10 km" },
+      { nilai: 5, label: "> 10 km" },
+    ],
+  },
+  {
+    kode: "C4", nama: "Aspek bersih (dari 5)", jenis: "BENEFIT",
+    level: [1, 2, 3, 4, 5].map((nilai) => ({ nilai, label: String(nilai) })),
+  },
+  {
+    kode: "C5", nama: "Jumlah fasilitas (dari 10)", jenis: "BENEFIT",
+    level: [
+      { nilai: 1, label: "1–2" },
+      { nilai: 2, label: "3–4" },
+      { nilai: 3, label: "5–6" },
+      { nilai: 4, label: "7–8" },
+      { nilai: 5, label: "9–10" },
+    ],
+  },
+];
+
+/** Tabel 4 — konversi skor lokasi Resmi & Irmayanti menjadi skor jarak. */
+export const KONVERSI_C3: readonly KonversiC3[] = ALTERNATIF.map((a) => ({
+  kode: a.kode,
+  nama: a.nama,
+  skorLokasi: 6 - a.c3,
+  skorJarak: a.c3,
+  nilaiC3: a.c3,
+  cek: "sesuai",
+}));
 
 /**
  * Hasil validasi dari Tabel 7 jurnal (skor C3 sudah dikonversi ke skor jarak).

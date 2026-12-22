@@ -9,6 +9,14 @@ export interface AlternatifRow {
   c3: number;
   c4: number;
   c5: number;
+  hargaRibu: number;
+  jumlahMenu: number;
+  jarakKm: number;
+  aspekBersih: number;
+  jumlahFasilitas: number;
+  aspekBersihDetail: string;
+  fasilitasDetail: string;
+  fotoUrl: string | null;
 }
 
 const pilihKolom = {
@@ -19,13 +27,20 @@ const pilihKolom = {
   c3: true,
   c4: true,
   c5: true,
+  hargaRibu: true,
+  jumlahMenu: true,
+  jarakKm: true,
+  aspekBersih: true,
+  jumlahFasilitas: true,
+  aspekBersihDetail: true,
+  fasilitasDetail: true,
+  fotoUrl: true,
 } as const;
 
 export async function daftarAlternatif(): Promise<AlternatifRow[]> {
   return prisma.alternatif.findMany({ select: pilihKolom, orderBy: { id: "asc" } });
 }
 
-/** true jika sudah ada alternatif lain dengan nama yang sama (tidak peka huruf besar/kecil). */
 export async function namaSudahDipakai(nama: string, kecualiId?: number): Promise<boolean> {
   const ada = await prisma.alternatif.findFirst({
     where: {
@@ -41,16 +56,11 @@ export async function tambahAlternatif(data: InputAlternatif) {
   return prisma.alternatif.create({ data, select: pilihKolom });
 }
 
-/** Mengembalikan false jika id tidak ditemukan. */
 export async function ubahAlternatif(id: number, data: InputAlternatif): Promise<boolean> {
   const hasil = await prisma.alternatif.updateMany({ where: { id }, data });
   return hasil.count > 0;
 }
 
-/**
- * Menghapus alternatif. Histori tidak ikut terhapus karena HasilPerhitungan
- * menyimpan snapshot nama & nilai, bukan foreign key ke Alternatif.
- */
 export async function hapusAlternatif(id: number): Promise<boolean> {
   const hasil = await prisma.alternatif.deleteMany({ where: { id } });
   return hasil.count > 0;

@@ -24,15 +24,23 @@ enum Role {
 
 /// Tempat kuliner yang dinilai. Nilai c1–c5 berada pada skala 1–5.
 model Alternatif {
-  id        Int      @id @default(autoincrement())
-  nama      String
-  c1        Int
-  c2        Int
-  c3        Int
-  c4        Int
-  c5        Int
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id                 Int      @id @default(autoincrement())
+  nama               String
+  c1                 Int
+  c2                 Int
+  c3                 Int
+  c4                 Int
+  c5                 Int
+  hargaRibu          Int      @default(0)
+  jumlahMenu         Int      @default(0)
+  jarakKm            Float    @default(0)
+  aspekBersih        Int      @default(0)
+  jumlahFasilitas    Int      @default(0)
+  aspekBersihDetail  String   @default("")
+  fasilitasDetail    String   @default("")
+  fotoUrl            String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
 
   @@map("alternatif")
 }
