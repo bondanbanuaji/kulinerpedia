@@ -6,6 +6,7 @@ import PDFDocument from "pdfkit";
 import { getCurrentUser } from "@/lib/auth";
 import { bangunLaporan, type TabelLaporan } from "@/lib/laporan";
 import { detailHistori } from "@/services/perhitungan";
+import { petaFotoAlternatif } from "@/services/alternatif";
 
 const CM = 28.3464567;
 const ATAS = 4 * CM;
@@ -24,11 +25,25 @@ type Halaman = { nomor: number };
 const lebarKonten = (doc: PDFKit.PDFDocument) => doc.page.width - KIRI - KANAN;
 const batasBawah = (doc: PDFKit.PDFDocument) => doc.page.height - BAWAH;
 
-function lebarKolom(jumlah: number, lebar: number): number[] {
-  if (jumlah <= 2) return [lebar];
-  const tetap = 34 + 86;
-  const sisa = (lebar - tetap) / (jumlah - 2);
-  return [34, 86, ...Array.from({ length: jumlah - 2 }, () => sisa)];
+function lebarKolom(tabel: TabelLaporan, total: number): number[] {
+  const n = tabel.header.length;
+  if (n <= 1) return [total];
+  const charW = 3.9;
+  const alami = tabel.header.map((h, i) => {
+    const panjang = Math.max(
+      h.length,
+      ...tabel.baris.map(b => String(b[i] ?? "").length)
+    );
+    return Math.min(Math.max(panjang * charW + 12, 24), 200);
+  });
+  const idxNama = tabel.header.findIndex(h => h.toLowerCase().includes("kuliner"));
+  if (idxNama >= 0) alami[idxNama] = Math.max(alami[idxNama], 100);
+  const jumlah = alami.reduce((a, b) => a + b, 0);
+  const skala = jumlah > 0 ? total / jumlah : 0;
+  const lebar = alami.map(w => w * skala);
+  const sisa = total - lebar.reduce((a, b) => a + b, 0);
+  lebar[n - 1] += sisa;
+  return lebar;
 }
 
 function tulisFooter(doc: PDFKit.PDFDocument, sesi: number, halaman: Halaman) {
@@ -56,7 +71,7 @@ function tulisTabel(
   yAwal: number,
 ): number {
   const lebar = lebarKonten(doc);
-  const kolom = lebarKolom(tabel.header.length, lebar);
+  const kolom = lebarKolom(tabel, lebar);
   const tinggiHeader = 15;
   const tinggiBaris = 13;
   let y = yAwal;
@@ -64,19 +79,12 @@ function tulisTabel(
   if (y + 34 > batasBawah(doc)) y = halamanBaru(doc, sesi, halaman);
 
   doc.font("Helvetica-Bold").fontSize(8.5).fillColor(TEKS);
-  doc.text(`${tabel.nomor}. ${tabel.judul}`, KIRI, y, {
-    width: lebar,
-    lineBreak: false,
-    ellipsis: true,
-  });
+  doc.text(`${tabel.nomor}. ${tabel.judul}`, KIRI, y, { width: lebar, lineBreak: false, ellipsis: true });
   y += 14;
+
   if (tabel.catatan) {
     doc.font("Helvetica").fontSize(7).fillColor(MUTED);
-    doc.text(tabel.catatan, KIRI, y, {
-      width: lebar,
-      lineBreak: false,
-      ellipsis: true,
-    });
+    doc.text(tabel.catatan, KIRI, y, { width: lebar, lineBreak: false, ellipsis: true });
     y += 10;
   }
 
@@ -89,38 +97,23 @@ function tulisTabel(
   let x = KIRI;
   tabel.header.forEach((judul, i) => {
     const w = kolom[i];
-    doc.text(judul, x + 3, y + 4, {
-      width: w - 6,
-      align: i < 2 ? "left" : "right",
-      lineBreak: false,
-      ellipsis: true,
-    });
+    doc.text(judul, x + 3, y + 4, { width: w - 6, align: i < 2 ? "left" : "right", lineBreak: false, ellipsis: true });
     x += w;
   });
   y += tinggiHeader;
 
   tabel.baris.forEach((isi, indeks) => {
     if (y + tinggiBaris > batasBawah(doc) - 8) y = halamanBaru(doc, sesi, halaman);
-    if (tabel.nomor === 9 && tabel.judul.startsWith("Peringkat") && indeks === 0) {
-      doc.rect(KIRI, y, lebar, tinggiBaris).fill("#F6E7E0");
-    }
+    // zebra
+    if (indeks % 2 === 0) doc.fillColor("#F8F8F8").rect(KIRI, y, lebar, tinggiBaris).fill();
     doc.fillColor(TEKS).font("Helvetica").fontSize(7);
     let xSel = KIRI;
     isi.forEach((nilai, i) => {
       const w = kolom[i];
-      doc.text(String(nilai), xSel + 3, y + 3, {
-        width: w - 6,
-        align: i < 2 ? "left" : "right",
-        lineBreak: false,
-        ellipsis: true,
-      });
+      doc.text(String(nilai), xSel + 3, y + 3, { width: w - 6, align: i < 2 ? "left" : "right", lineBreak: false, ellipsis: true });
       xSel += w;
     });
-    doc
-      .moveTo(KIRI, y + tinggiBaris)
-      .lineTo(KIRI + lebar, y + tinggiBaris)
-      .strokeColor(GARIS)
-      .stroke();
+    doc.moveTo(KIRI, y + tinggiBaris).lineTo(KIRI + lebar, y + tinggiBaris).strokeColor(GARIS).stroke();
     y += tinggiBaris;
   });
 
@@ -144,7 +137,8 @@ export async function GET(
   const detail = await detailHistori(sesi);
   if (!detail) return Response.json({ error: "Hasil tidak ditemukan" }, { status: 404 });
 
-  const laporan = bangunLaporan(detail);
+  const petaFoto = await petaFotoAlternatif();
+  const laporan = bangunLaporan(detail, petaFoto);
   const doc = new PDFDocument({
     size: "A4",
     layout: "portrait",
@@ -216,6 +210,51 @@ export async function GET(
 
   for (const tabel of laporan.tabel) {
     y = tulisTabel(doc, tabel, sesi, halaman, y);
+  }
+
+  // Galeri foto alternatif
+  if (laporan.petaFoto && laporan.petaFoto.size > 0) {
+    if (y + 40 > batasBawah(doc)) y = halamanBaru(doc, sesi, halaman);
+    doc.font("Helvetica-Bold").fontSize(9).fillColor(TEKS);
+    doc.text("Foto tempat kuliner", KIRI, y, { width: lebar, lineBreak: false });
+    y += 16;
+
+    const namaUrut = laporan.tabel.find(t => t.nomor === 9 && t.judul.startsWith("Peringkat"))?.baris.map(b => String(b[2])) ?? [];
+    const ukuran = 72;
+    const gap = 12;
+    const perBaris = 2;
+    const lebarFoto = (lebar - gap) / perBaris;
+
+    for (let i = 0; i < namaUrut.length; i++) {
+      const nama = namaUrut[i];
+      const url = laporan.petaFoto.get(nama.toLowerCase());
+      if (!url) continue;
+
+      const kol = i % perBaris;
+      const bar = Math.floor(i / perBaris);
+      const xFoto = KIRI + kol * (lebarFoto + gap);
+      const yFoto = y + bar * (ukuran + 20);
+
+      if (yFoto + ukuran + 16 > batasBawah(doc)) {
+        y = halamanBaru(doc, sesi, halaman);
+        i--;
+        continue;
+      }
+
+      try {
+        const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
+        if (res.ok) {
+          const buf = Buffer.from(await res.arrayBuffer());
+          doc.image(buf, xFoto, yFoto, { fit: [lebarFoto, ukuran], align: "center", valign: "center" });
+        }
+      } catch { /* skip on error */ }
+
+      doc.fillColor(TEKS).font("Helvetica").fontSize(7);
+      doc.text(nama, xFoto, yFoto + ukuran + 4, { width: lebarFoto, align: "center", lineBreak: false, ellipsis: true });
+    }
+
+    const jumlahBaris = Math.ceil([...laporan.petaFoto.keys()].length / perBaris);
+    y += jumlahBaris * (ukuran + 20) + 8;
   }
 
   if (y + 64 > batasBawah(doc)) y = halamanBaru(doc, sesi, halaman);

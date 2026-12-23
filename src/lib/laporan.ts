@@ -18,12 +18,13 @@ export interface Laporan {
   ringkasan: { label: string; nilai: string }[];
   tabel: TabelLaporan[];
   kesimpulan: string;
+  petaFoto?: Map<string, string>;
 }
 
 const empat = (n: number) => angka(n, 4);
 
 /** Satu sumber angka untuk XLSX dan PDF, supaya kedua file tidak bisa beda. */
-export function bangunLaporan(detail: DetailHistori): Laporan {
+export function bangunLaporan(detail: DetailHistori, petaFoto?: Map<string, string>): Laporan {
   const { langkah } = detail;
   const kode = (i: number) => `A${i + 1}`;
   const urut = [...langkah.baris].sort((a, b) => a.indeks - b.indeks);
@@ -172,5 +173,6 @@ export function bangunLaporan(detail: DetailHistori): Laporan {
     ],
     tabel: [bobot, skala, konversi, dataTerkonversi, matriks, normalisasi, terbobot, optimasi, peringkat],
     kesimpulan,
+    petaFoto,
   };
 }

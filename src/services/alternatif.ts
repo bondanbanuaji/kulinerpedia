@@ -41,6 +41,16 @@ export async function daftarAlternatif(): Promise<AlternatifRow[]> {
   return prisma.alternatif.findMany({ select: pilihKolom, orderBy: { id: "asc" } });
 }
 
+/** Peta nama (lowercase) ke URL foto, untuk laporan PDF. Alternatif tanpa foto tidak masuk. */
+export async function petaFotoAlternatif(): Promise<Map<string, string>> {
+  const baris = await prisma.alternatif.findMany({ select: { nama: true, fotoUrl: true } });
+  const peta = new Map<string, string>();
+  for (const a of baris) {
+    if (a.fotoUrl) peta.set(a.nama.trim().toLowerCase(), a.fotoUrl);
+  }
+  return peta;
+}
+
 export async function namaSudahDipakai(nama: string, kecualiId?: number): Promise<boolean> {
   const ada = await prisma.alternatif.findFirst({
     where: {
